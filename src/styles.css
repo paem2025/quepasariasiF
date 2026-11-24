@@ -223,3 +223,49 @@ th, td, li { border-color:#594164; }
 .acuerdo-por-persona strong{color:#f5f0fa;overflow-wrap:anywhere}.acuerdo-por-persona span{color:#e0d2eb}
 .detalle-contenido .acuerdo-por-persona .sin-cubrir{border-left-color:#f0c488;background:#392b35}.acuerdo-alerta{color:#f0d4ac}
 @media(max-width:500px){.detalle-contenido .acuerdo-por-persona li{grid-template-columns:1fr;gap:4px}}
+
+/* Vista "Ver qué pasa por detrás": traza real del motor Prolog */
+.boton-traza{border-color:#9975b6;color:#e9d5ff}
+.modal-footer .boton-traza{margin-bottom:0}
+.traza{padding:18px}
+.traza-intro{font-size:13px;margin-top:0}
+.traza-resumen{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.traza-resumen>div{border:1px solid #4d3b5c;border-radius:12px;padding:10px 12px;background:#17121f}
+.traza-resumen small{display:block;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#bca7ca}
+.traza-resumen strong{display:block;margin-top:6px;font-size:14px;color:#f2eafa}
+.traza .ok{color:#8fe0a8}.traza .ko{color:#ff9eaa}
+.traza-controles{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0}
+.traza-controles button{padding:9px 14px;font-size:13px}
+.traza-controles .secundario{margin:0}
+.traza-controles label{font-size:12px;color:#c9b8d9}
+.traza-controles select{margin-left:6px;background:#100d18;color:#f2eafa;border:1px solid #665274;border-radius:8px;padding:6px;font:inherit}
+.traza-progreso{flex:1;min-width:120px;height:6px;border-radius:6px;background:#2c2237;overflow:hidden}
+.traza-progreso span{display:block;height:100%;background:linear-gradient(90deg,#9333ea,#c4a0f7);transition:width .2s}
+.traza-contador{font-size:12px;color:#bca7ca;font-variant-numeric:tabular-nums}
+.traza-ahora{display:grid;grid-template-columns:minmax(160px,1fr) 2fr;gap:12px;margin-bottom:12px}
+.traza-pila{border:1px solid #4d3b5c;border-radius:12px;padding:10px 12px;background:#140f1c;display:flex;flex-direction:column;gap:6px}
+.traza-pila small{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#bca7ca}
+.traza-pila code{font-size:12px;color:#e9d5ff;border-left:2px solid #9333ea;padding-left:8px}
+.traza-vacia{font-size:12px;color:#8f8199}
+.traza-actual{border:1px solid #79628d;border-radius:12px;padding:12px 14px;background:#241a32}
+.traza-actual code{font-size:14px;color:#d4adff}
+.traza-actual p{margin:6px 0;font-size:14px;color:#f5f0fa}
+.traza-actual small{font-size:12px;color:#bca7ca}
+.traza-actual.exito{border-color:#5fae79}.traza-actual.falla{border-color:#d46a7a}
+.traza-lista{list-style:none;margin:0;padding:0;max-height:340px;overflow:auto;border:1px solid #3b3049;border-radius:12px;background:#120e19;font-size:12px}
+.traza-ev{display:flex;align-items:baseline;gap:8px;justify-content:flex-start;border-top:1px solid #241b2e;padding:6px 12px;animation:traza-entrar .25s ease-out}
+.traza-ev:first-child{border-top:0}
+.traza-ev.actual{background:#2a1e36}
+.traza-ev code{color:#d4adff;white-space:nowrap}
+.traza-ev.inicio code,.traza-ev.fin code{color:#e6c390}
+.traza-ev.fin .traza-texto{color:#8f8199}
+.traza-t{flex:none;width:56px;text-align:right;color:#8f8199;font-variant-numeric:tabular-nums}
+.traza-marca{flex:none;width:14px;text-align:center;font-weight:700;color:#bca7ca}
+.traza-ev.exito .traza-marca{color:#8fe0a8}.traza-ev.falla .traza-marca{color:#ff9eaa}
+.traza-ev.consulta.falla{background:#2a1820}
+.traza-texto{color:#d8cbe3;line-height:1.45}
+.traza-nota{font-size:12px}
+.traza-leyenda p{font-size:12px;margin:8px 0}
+@keyframes traza-entrar{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.traza-ev{animation:none}.traza-progreso span{transition:none}}
+@media(max-width:650px){.traza-ahora{grid-template-columns:1fr}.traza-t{display:none}.traza-ev code{white-space:normal}}
