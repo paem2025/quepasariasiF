@@ -10,7 +10,6 @@ import {ejemplosRapidos,prepararEjemplo,vaquitaEjemplo} from './ejemplos.js';
 import ResultadoSimple from './ResultadoSimple.jsx';
 import Modal from './Modal.jsx';
 import CatalogoEditor from './CatalogoEditor.jsx';
-import CantidadCompra from './CantidadCompra.jsx';
 import Traza from './Traza.jsx';
 import {ControlesNegociacion,InformeNegociacion,configuracionInicial,nombresCriterio} from './Negociacion.jsx';
 const dinero=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:2,minimumFractionDigits:0}).format(n);
@@ -62,10 +61,10 @@ function App(){
  function cambiar(c,v){setBorrador(p=>{if(c!=='personas')return{...p,[c]:v};const cantidad=v===''?'':Number(v);const valida=Number.isInteger(cantidad)&&cantidad>=1&&cantidad<=20;return{...p,personas:cantidad,invitados:valida?perfiles(Math.max(cantidad,p.invitados.length),p.invitados):p.invitados}});setError('')}
  function activarGustos(valor){setBorrador(p=>({...p,gustos:valor,invitados:perfiles(p.personas,p.invitados)}));setError('')}
  const comidas=catalogo.filter(p=>p.categoria==='comida');
- function catalogoGuardado(productos,version){
+ function catalogoGuardado(productos,version,compra){
   setCatalogo(productos);setVersionCatalogo(version);setPlan(null);setConsulta(null);setHistorial([]);setPresupuesto('');setError('');setVista('armar');setPopup(null);
   const foods=productos.filter(p=>p.categoria==='comida');
-  setBorrador(p=>({...p,items:p.items.filter(i=>productos.some(c=>c.id===i.producto)),invitados:perfiles(p.personas,p.invitados).map(g=>({...g,gustos:Object.fromEntries(foods.map(f=>[f.id,comidas.some(c=>c.id===f.id)?valorGusto(g,f.id):'rechaza']))}))}));
+  setBorrador(p=>({...p,items:(compra??p.items).filter(i=>productos.some(c=>c.id===i.producto)),invitados:perfiles(p.personas,p.invitados).map(g=>({...g,gustos:Object.fromEntries(foods.map(f=>[f.id,comidas.some(c=>c.id===f.id)?valorGusto(g,f.id):'rechaza']))}))}));
  }
  function cambiarInvitado(index,campo,valor){setBorrador(p=>({...p,invitados:perfiles(p.personas,p.invitados).map((g,i)=>i===index?(['nombre','dieta'].includes(campo)?{...g,[campo]:valor}:{...g,gustos:{...Object.fromEntries(comidas.map(c=>[c.id,valorGusto(g,c.id)])),[campo]:valor}}):g)}));setError('')}
  function actualizar(id,c,v){cambiar('items',borrador.items.map(i=>i.producto===id?{...i,[c]:v}:i))}
@@ -125,8 +124,7 @@ function App(){
  {cargando?<CerebroCalculando/>:<CerebroProlog traza={resultado.traza} autoReproducir onFinalizar={()=>setPopup(actual=>actual==='busqueda'?'resultado':actual)} verPlan={(a,index)=>setPopup({plan:a,index})}/>}
  </Modal>}
  <nav className="etapas" aria-label="Etapas de la juntada"><span aria-current={vista==='armar'?'step':undefined}>01 · Cargar la juntada</span><span aria-current={vista==='simular'?'step':undefined}>02 · Explorar qué pasaría</span></nav>
- {(popup==='catalogo'||popup==='crear-producto')&&<CatalogoEditor catalogo={catalogo} version={versionCatalogo} nuevaCategoria={popup==='crear-producto'?categoriaActiva:null} onGuardado={(productos,version,productoId)=>{catalogoGuardado(productos,version);const elegido=productos.find(p=>p.id===productoId);if(elegido){setCategoriaActiva(elegido.categoria);setPopup({cantidad:elegido.id});return}if(popup==='crear-producto'){const nuevo=productos.find(p=>!catalogo.some(c=>c.id===p.id));if(nuevo)setCategoriaActiva(nuevo.categoria);setPopup('productos')}}} onVolver={()=>setPopup(popup==='crear-producto'?'productos':null)}/>}
- {popup?.cantidad&&catalogo.some(p=>p.id===popup.cantidad)&&<CantidadCompra key={popup.cantidad} producto={catalogo.find(p=>p.id===popup.cantidad)} item={borrador.items.find(i=>i.producto===popup.cantidad)} onVolver={()=>setPopup('productos')} onGuardar={cantidad=>{const id=popup.cantidad;setBorrador(p=>({...p,items:p.items.some(i=>i.producto===id)?p.items.map(i=>i.producto===id?{...i,cantidad}:i):[...p.items,{producto:id,cantidad,fijo:false}]}));setPopup('productos')}}/>}
+ {(popup==='catalogo'||popup==='crear-producto')&&<CatalogoEditor catalogo={catalogo} items={borrador.items} version={versionCatalogo} nuevaCategoria={popup==='crear-producto'?categoriaActiva:null} onGuardado={(productos,version,compra,categoria)=>{catalogoGuardado(productos,version,compra);setCategoriaActiva(categoria);setPopup('productos')}} onVolver={()=>setPopup(popup==='crear-producto'?'productos':null)}/>}
  {vista==='armar'?<form onSubmit={cargarJuntada}><fieldset disabled={cargando}><div className="paneles-carga"><button type="button" onClick={()=>abrir('datos')}><strong>1 · La juntada</strong><span>{borrador.personas||'—'} invitados · {borrador.nombre}</span></button><button type="button" onClick={()=>abrir('invitados')}><strong>2 · Invitados y gustos</strong><span>{borrador.gustos?'Preferencias individuales activas':'Configurar dietas y preferencias'}</span></button><button type="button" onClick={()=>abrir('productos')}><strong>3 · Lista de compras</strong><span>{borrador.items.length} productos · {dinero(total)}</span></button></div>{popup==='datos'&&<Modal titulo="La juntada" onCerrar={()=>setPopup(null)}><section className="config"><div className="titulo"><span className="paso">01</span><h2 ref={editor} tabIndex="-1">¿Qué acordaron en el grupo?</h2></div>
  <p>Cargá todo lo que dijeron que iban a comprar. Todavía no hace falta poner un presupuesto.</p>
  <div className="campos"><label>Nombre de la juntada<input type="text" maxLength="80" value={borrador.nombre} onChange={e=>cambiar('nombre',e.target.value)}/></label><label>¿Cuántos somos?<input type="number" required min="1" max="20" value={borrador.personas} onChange={e=>cambiar('personas',e.target.value)}/></label></div>

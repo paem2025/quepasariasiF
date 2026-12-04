@@ -1,4 +1,4 @@
-// Catálogo -> cantidad de compra: DOM real de React y API simulada, sin datos del usuario.
+// Edición conjunta de catálogo y compra: React con API simulada, sin datos reales.
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),Module=require('node:module');
 const {createRequire}=require('node:module'),{JSDOM}=require('jsdom');
 const esbuild=createRequire(require.resolve('vite/package.json'))('esbuild');
@@ -20,10 +20,10 @@ async function main(){
  const inicial={nombre:'La juntada de prueba',personas:2,sinGluten:false,permitirQuitar:true,gustos:false,invitados:[],items:[{producto:'asado',cantidad:1,fijo:true},{producto:'agua',cantidad:1,fijo:false}]};
  let catalogo,version,fallo=null,peticiones=[];
  global.fetch=async(url,options={})=>{
-  assert.equal(String(url),'/api/catalogo','La prueba no debe consultar servidores ni ejecutar Prolog');
+  assert.equal(String(url),'/api/catalogo','No se consultan servidores ni se ejecuta Prolog');
   if(options.method==='PUT'){
    const payload=JSON.parse(options.body);peticiones.push(payload);assert.equal(payload.version,version);
-   assert.ok(payload.productos.every(p=>!Object.hasOwn(p,'cantidad')),'La cantidad de compra no pertenece al catálogo');
+   assert.ok(payload.productos.every(p=>!Object.hasOwn(p,'cantidad')),'El catálogo compartido no guarda cantidades de esta juntada');
    if(fallo)return new Response(JSON.stringify({message:'Rechazo de prueba '+fallo}),{status:fallo});
    catalogo=structuredClone(payload.productos);version='v'+(peticiones.length+1);
   }
@@ -37,55 +37,66 @@ async function main(){
  const dialog=()=>document.querySelector('[role=dialog]');
  const titulo=()=>dialog()?.querySelector('.modal-header h2')?.textContent;
  const borrador=()=>JSON.parse(localStorage.getItem('whatif-borrador-v4'));
- const cantidad=()=>dialog()?.querySelector('input[type=number]');
- async function preparar(){await render(null);catalogo=structuredClone(catalogoBase);version='v1';fallo=null;peticiones=[];localStorage.clear();localStorage.setItem('whatif-borrador-v4',JSON.stringify(inicial));await render(React.createElement(App))}
- async function guardarCatalogo(text='Guardar y elegir cantidad'){
-  const b=button(text);assert.ok(b,'Falta acción persistente: '+text);assert.equal(b.closest('.modal-footer')!==null,true);assert.equal(b.disabled,false);
-  const form=document.getElementById(b.getAttribute('form'));await submit(form,b);
+ const campo=texto=>[...dialog().querySelectorAll('label')].find(l=>l.textContent.trim().startsWith(texto))?.querySelector('input,select');
+ const cantidad=()=>campo('Cantidad a comprar');
+ const elegir=id=>input(document.querySelector('.catalogo-selector select'),id);
+ async function preparar(plan=inicial){await render(null);catalogo=structuredClone(catalogoBase);version='v1';fallo=null;peticiones=[];localStorage.clear();localStorage.setItem('whatif-borrador-v4',JSON.stringify(plan));await render(React.createElement(App))}
+ async function guardar(){
+  const b=button('Guardar productos y compra');assert.ok(b,'Falta acción de guardado conjunta');assert.equal(b.closest('.modal-footer')!==null,true);assert.equal(b.disabled,false);
+  await submit(document.getElementById(b.getAttribute('form')),b);
  }
- async function guardarCantidad(){const b=button('Guardar cantidad')||button('Agregar a la lista');assert.ok(b);const form=b.form||dialog().querySelector('form');await submit(form,b)}
  const cerrar=async()=>{await act(async()=>document.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true})));assert.equal(dialog(),null)};
+ function linea(id,cantidad,fijo=false){assert.equal(borrador().items.filter(i=>i.producto===id).length,1,'Una línea por producto '+id);assert.deepEqual(borrador().items.find(i=>i.producto===id),{producto:id,cantidad,fijo})}
 
- // Ruta global sobre un producto que ya forma parte de una juntada cargada.
+ // Cantidad visible junto al precio; conserva ediciones al cambiar producto y categoría.
  await preparar();await submit(document.querySelector('#root form'));assert.ok(document.querySelector('.laboratorio'));
- await click('Productos y precios');assert.match(dialog().textContent,/cuántas personas.*1 kg/);
- await guardarCatalogo();assert.equal(titulo(),'Cantidad para tu juntada');assert.equal(document.querySelectorAll('[role=dialog]').length,1);
- assert.match(cantidad().closest('label').textContent,/Cantidad a comprar.*kg/);assert.equal(cantidad().value,'1');assert.equal(document.activeElement,cantidad(),'La nueva ventana debe enfocar cantidad, no el panel');
- assert.equal(document.querySelector('.laboratorio'),null,'El nuevo catálogo invalida el plan anterior');assert.deepEqual(borrador().items,inicial.items,'Guardar catálogo no cambia cantidades');
- await input(cantidad(),2);assert.match(dialog().textContent,/15\.400/,'2 kg a $7700 deben mostrar $15400');await guardarCantidad();assert.equal(titulo(),'Lista de compras');
- assert.equal(borrador().items.filter(i=>i.producto==='asado').length,1);assert.deepEqual(borrador().items.find(i=>i.producto==='asado'),{producto:'asado',cantidad:2,fijo:true});await cerrar();
+ await click('Productos y precios');assert.equal(titulo(),'Productos y precios');assert.equal(cantidad().value,'1');assert.match(cantidad().closest('label').textContent,/Cantidad a comprar.*kg/);assert.match(dialog().textContent,/cuántas personas.*1 kg/);
+ await input(cantidad(),2);assert.match(dialog().textContent,/15\.400/,'2 kg por $7700 deben mostrar $15400');
+ await elegir('mollejas');assert.equal(cantidad().value,'');await input(cantidad(),.5);assert.match(dialog().textContent,/3\.850/);
+ await click('Bebida (');assert.equal(cantidad().value,'1');assert.match(cantidad().closest('label').textContent,/botella/);await input(cantidad(),3);
+ assert.match(dialog().textContent,/25\.250/,'La compra total reúne $15400 + $3850 + $6000 de todas las categorías');
+ await click('Comida (');assert.equal(cantidad().value,'2');await elegir('mollejas');assert.equal(cantidad().value,'0.5');await elegir('asado');
+ assert.deepEqual(borrador().items,inicial.items,'El borrador no cambia antes de guardar');assert.equal(peticiones.length,0);
+ await guardar();assert.equal(titulo(),'Lista de compras');assert.equal(document.querySelectorAll('[role=dialog]').length,1);assert.equal(peticiones.length,1,'Todos los cambios se guardan en una operación');
+ assert.equal(document.querySelector('.laboratorio'),null,'Un catálogo actualizado invalida el plan anterior');linea('asado',2,true);linea('agua',3);linea('mollejas',.5);assert.equal(borrador().items.length,3);await cerrar();
 
- // Producto existente en catálogo pero todavía fuera de la compra: cancelar no lo agrega.
- await click('Productos y precios');await input(document.querySelector('.catalogo-selector select'),'mollejas');const antes=structuredClone(borrador().items);
- await guardarCatalogo();assert.equal(titulo(),'Cantidad para tu juntada');assert.equal(cantidad().value,'');assert.deepEqual(borrador().items,antes);
- await click('Volver a la lista');assert.equal(titulo(),'Lista de compras');assert.deepEqual(borrador().items,antes);await cerrar();
+ // Cancelar descarta precio y cantidades locales, incluso las editadas fuera de la categoría visible.
+ const antes=structuredClone(borrador().items),numeroPuts=peticiones.length;
+ await click('Productos y precios');await input(campo('Precio por unidad'),8800);await input(cantidad(),4);await elegir('mollejas');await input(cantidad(),'');await click('Volver sin guardar');
+ assert.equal(dialog(),null);assert.equal(peticiones.length,numeroPuts);assert.equal(catalogo.find(p=>p.id==='asado').precio,7700);assert.deepEqual(borrador().items,antes);
+ await click('Productos y precios');assert.equal(cantidad().value,'2');assert.equal(campo('Precio por unidad').value,'7700');await elegir('mollejas');assert.equal(cantidad().value,'0.5');
 
- // Alta por cantidad explícita; fracciones exactas y errores locales sin peticiones extra.
- await click('Productos y precios');await input(document.querySelector('.catalogo-selector select'),'mollejas');await guardarCatalogo();const guardados=peticiones.length;
- for(const valor of ['',0,-.25,.1,.24999999,.2500001,31]){
-  await input(cantidad(),valor);await guardarCantidad();assert.equal(titulo(),'Cantidad para tu juntada','No debe aceptar '+valor);assert.ok(dialog().querySelector('[role=alert]'),'Debe explicar cantidad inválida '+valor);assert.equal(borrador().items.some(i=>i.producto==='mollejas'),false);assert.equal(peticiones.length,guardados,'La cantidad se guarda en la juntada, no en el catálogo');
+ // Vacío excluye el producto al guardar; no equivale a una cantidad cero enviada al motor.
+ await elegir('asado');await input(cantidad(),'');await guardar();assert.equal(titulo(),'Lista de compras');assert.equal(borrador().items.some(i=>i.producto==='asado'),false);linea('mollejas',.5);linea('agua',3);await cerrar();
+
+ // Se revisan todas las cantidades antes del PUT, aunque el producto inválido esté oculto.
+ await preparar();await click('Productos y precios');
+ for(const valor of [0,-.25,.1,.24999999,.2500001,31]){
+  await input(cantidad(),valor);await click('Bebida (');await guardar();
+  assert.equal(peticiones.length,0,'No debe enviar el catálogo con una cantidad inválida: '+valor);assert.equal(titulo(),'Productos y precios');assert.equal(document.querySelector('.catalogo-selector select').value,'asado','Debe volver al producto que necesita corrección');assert.equal(Number(cantidad().value),valor);assert.ok(dialog().querySelector('[role=alert]'),'Debe explicar la cantidad inválida');assert.deepEqual(borrador().items,inicial.items);
  }
- await input(cantidad(),.5);assert.match(dialog().textContent,/3\.850/);await guardarCantidad();assert.equal(titulo(),'Lista de compras');assert.deepEqual(borrador().items.find(i=>i.producto==='mollejas'),{producto:'mollejas',cantidad:.5,fijo:false});await cerrar();
+ await input(cantidad(),.5);await input(campo('Incremento permitido'),1);await click('Bebida (');await guardar();assert.equal(peticiones.length,0,'Cambiar el incremento también invalida cantidades anteriores');assert.equal(document.querySelector('.catalogo-selector select').value,'asado');assert.equal(cantidad().value,'0.5');assert.ok(dialog().querySelector('[role=alert]'));
+ await input(cantidad(),1);await guardar();assert.equal(titulo(),'Lista de compras');linea('asado',1,true);await cerrar();
 
- // Ruta Crear producto desde la lista, guardando y eligiendo cantidad para el producto seleccionado.
- await click('3 · Lista de compras');await click('+ Crear un producto nuevo');assert.equal(titulo(),'Productos y precios');
- const textos=document.querySelectorAll('.edicion-producto input[type=text]'),numeros=document.querySelectorAll('.edicion-producto input[type=number]');
- await input(textos[0],'Mollejas nuevas');await input(textos[1],'kg');await input(numeros[0],7700);await input(numeros[1],2);
- const incremento=[...document.querySelectorAll('.edicion-producto label')].find(l=>l.textContent.includes('Incremento permitido')).querySelector('select');await input(incremento,.25);
- await guardarCatalogo();const nuevo=catalogo.find(p=>p.nombre==='Mollejas nuevas');assert.ok(nuevo);assert.equal(titulo(),'Cantidad para tu juntada');assert.match(dialog().textContent,/Mollejas nuevas/);assert.equal(cantidad().value,'');assert.equal(borrador().items.some(i=>i.producto===nuevo.id),false);
- await click('Volver a la lista');assert.equal(titulo(),'Lista de compras');assert.equal(borrador().items.some(i=>i.producto===nuevo.id),false,'Cancelar cantidad de un producto recién creado no debe agregarlo a la compra');assert.ok(catalogo.some(p=>p.id===nuevo.id),'El producto sí permanece guardado en el catálogo');await cerrar();
- await click('Productos y precios');await input(document.querySelector('.catalogo-selector select'),nuevo.id);await guardarCatalogo();assert.equal(cantidad().value,'');
- await input(cantidad(),2);await guardarCantidad();assert.equal(titulo(),'Lista de compras');assert.deepEqual(borrador().items.find(i=>i.producto===nuevo.id),{producto:nuevo.id,cantidad:2,fijo:false});await cerrar();
+ // Alta de varios productos y cambios de categorías antes de un único guardado.
+ await preparar();await click('3 · Lista de compras');await click('+ Crear un producto nuevo');assert.equal(titulo(),'Productos y precios');assert.equal(cantidad().value,'');
+ async function completarNuevo(nombre,precio,cant){await input(campo('Nombre'),nombre);await input(campo('Unidad de venta'),'kg');await input(campo('Precio por unidad'),precio);const rendimiento=[...document.querySelectorAll('.edicion-producto label')].find(l=>/cuántas personas/.test(l.textContent))?.querySelector('input');await input(rendimiento,2);await input(campo('Incremento permitido'),.25);await input(cantidad(),cant)}
+ await completarNuevo('Mollejas nuevas',7700,2);await click('+ Agregar producto');await completarNuevo('Queso nuevo',4000,.5);
+ await click('Bebida (');await input(cantidad(),2);await click('Comida (');
+ const selector=document.querySelector('.catalogo-selector select'),primero=[...selector.options].find(o=>o.textContent.startsWith('Mollejas nuevas')).value;await elegir(primero);assert.equal(cantidad().value,'2');
+ assert.equal(peticiones.length,0);assert.deepEqual(borrador().items,inicial.items);await guardar();assert.equal(peticiones.length,1);assert.equal(titulo(),'Lista de compras');
+ const nuevo1=catalogo.find(p=>p.nombre==='Mollejas nuevas'),nuevo2=catalogo.find(p=>p.nombre==='Queso nuevo');assert.ok(nuevo1&&nuevo2);linea(nuevo1.id,2);linea(nuevo2.id,.5);linea('asado',1,true);linea('agua',2);assert.equal(borrador().items.length,4);await cerrar();
 
- // Los rechazos de guardado conservan el editor, sus datos y la compra anterior.
+ // Los rechazos HTTP no aplican parcialmente precios ni compra, y permiten reintentar.
  for(const status of [400,409]){
-  await preparar();await click('Productos y precios');await input(document.querySelector('.edicion-producto input[type=number]'),8000);fallo=status;await guardarCatalogo();
-  assert.equal(titulo(),'Productos y precios');assert.match(dialog().querySelector('[role=alert]').textContent,new RegExp('Rechazo de prueba '+status));assert.equal(document.querySelector('.edicion-producto input[type=number]').value,'8000');assert.deepEqual(borrador().items,inicial.items);assert.equal(document.querySelectorAll('[role=dialog]').length,1);assert.equal(button('Guardar y elegir cantidad').disabled,false);await cerrar();
+  await preparar();await click('Productos y precios');await input(campo('Precio por unidad'),8800);await input(cantidad(),2);fallo=status;await guardar();
+  assert.equal(titulo(),'Productos y precios');assert.match(dialog().querySelector('[role=alert]').textContent,new RegExp('Rechazo de prueba '+status));assert.equal(campo('Precio por unidad').value,'8800');assert.equal(cantidad().value,'2');assert.deepEqual(borrador().items,inicial.items);assert.equal(catalogo.find(p=>p.id==='asado').precio,7700);assert.equal(button('Guardar productos y compra').disabled,false);
+  fallo=null;await guardar();assert.equal(titulo(),'Lista de compras');linea('asado',2,true);assert.equal(catalogo.find(p=>p.id==='asado').precio,8800);await cerrar();
  }
 
- // El guardado convencional continúa disponible y no abre una compra ni cambia cantidades.
- await preparar();await click('Productos y precios');await input(document.querySelector('.edicion-producto input[type=number]'),8100);await guardarCatalogo('Guardar productos y precios');
- assert.equal(dialog(),null);assert.equal(catalogo.find(p=>p.id==='asado').precio,8100);assert.deepEqual(borrador().items,inicial.items);
- await act(async()=>root.unmount());dom.window.close();console.log('OK: catálogo/cantidad, rutas global y crear, foco, subtotal, cancelación, fracciones exactas, fijo sin duplicados, rechazos 400/409 y guardado convencional.');
+ // Guardar precios sin comprar nada sigue siendo válido: todos los campos cantidad quedan vacíos.
+ await preparar({...inicial,items:[]});await click('Productos y precios');assert.equal(cantidad().value,'');await input(campo('Precio por unidad'),8100);await guardar();
+ assert.equal(titulo(),'Lista de compras');assert.equal(catalogo.find(p=>p.id==='asado').precio,8100);assert.deepEqual(borrador().items,[]);assert.equal(peticiones.length,1);
+ await act(async()=>root.unmount());dom.window.close();console.log('OK: catálogo y compra conjuntos, múltiples productos/categorías/altas, subtotal y total, vacío excluye, cancelación, fijo sin duplicados, validación oculta y paso, errores 400/409 y precios sin cantidad.');
 }
 main().then(()=>process.exit(0)).catch(e=>{console.error(e);process.exit(1)});
