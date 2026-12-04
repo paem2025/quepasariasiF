@@ -294,3 +294,6 @@ th, td, li { border-color:#594164; }
 
 /* Cantidades, precios y subtotales en el mismo formulario. */
 .catalogo-guardar{display:flex;flex:1;flex-wrap:wrap;align-items:center;gap:14px}.catalogo-guardar .principal{flex:1 1 220px;margin:0;max-width:100%;white-space:normal}.modal-footer:has(.catalogo-guardar){flex-wrap:wrap}.modal-footer:has(.catalogo-guardar)>button{margin-bottom:0}.catalogo-total{display:grid;gap:3px}.catalogo-total small{font-size:12px;color:#c9b8d9}.catalogo-total strong{font-size:21px;color:#f5f0fa}.cantidad-en-catalogo{color:#e9d5ff;font-weight:600}.cantidad-en-catalogo input[type=number]{border-color:#ba8de8;font-size:20px;padding:9px 12px}.cantidad-en-catalogo small{display:block;font-size:12px;font-weight:400;margin-top:6px;color:#c9b8d9}.cantidad-en-catalogo strong{color:#f5f0fa}.catalogo-compacto .cantidad-ayuda{font-size:12px;margin:0 0 14px}@media(max-width:650px){.catalogo-guardar{flex-basis:100%}}
+
+.pregunta-presupuesto small{display:block;margin-top:8px;color:#c9b8d9;font-size:12px;font-weight:400}
+.balance{flex-wrap:wrap;gap:8px}
