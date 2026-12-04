@@ -1,9 +1,10 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 
-// Reproduce paso a paso la ejecución real que registró Prolog (prolog/traza.pl).
-// Los eventos llegan completos con la respuesta; acá solo se muestran en orden.
+// Reproduce eventos instrumentados recibidos con la respuesta, no una búsqueda en vivo.
 const velocidades={lento:700,normal:280,rapido:70};
 const marcas={exito:'✓',falla:'✗',error:'!',info:''};
+const pesos=n=>Number(n).toLocaleString('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:2});
+const criterios={ninguno:'Comprobar si existe algún plan válido',satisfaccion:'Priorizar primeras preferencias',costo:'Buscar el menor costo',cambios:'Buscar menos productos modificados'};
 
 function pilaHasta(eventos,indice){
  const pila=[];
@@ -12,12 +13,30 @@ function pilaHasta(eventos,indice){
 }
 
 function explicar(e){
- if(e.tipo==='consulta'&&e.resultado==='falla')return 'Esta consulta no tiene solución con las condiciones probadas. Los siguientes eventos muestran cómo continúa la búsqueda.';
- if(e.tipo==='consulta'&&e.resultado==='exito')return 'La consulta tiene éxito: Prolog encontró al menos una solución.';
- if(e.resultado==='error')return 'La ejecución de esta fase se interrumpió; este evento no demuestra que el problema no tenga solución.';
- if(e.tipo==='inicio')return 'Se llama al predicado: entra en una nueva fase.';
- if(e.tipo==='fin')return e.resultado==='exito'?'El predicado terminó con éxito.':'El predicado falló.';
+ if(e.resultado==='error')return 'Esta comprobación se interrumpió. Eso no demuestra que sea imposible encontrar un plan.';
+ if(e.tipo==='consulta'&&e.resultado==='falla')return 'Esta consulta no tiene solución con las condiciones probadas.';
+ if(e.tipo==='consulta'&&e.resultado==='exito')return 'Se encontró al menos una solución para esta consulta; puede corresponder a un escenario alternativo.';
+ if(e.contexto){
+  if(e.tipo==='fin')return e.resultado==='exito'?'Se encontró un plan para este grupo con las condiciones probadas.':'No se encontró un plan que cumpla todos los requisitos de esta prueba. Esto no descarta los planes obtenidos en otras comprobaciones.';
+  return 'Se comprueba si este grupo puede tener comida y bebida respetando sus gustos y las condiciones de esta prueba.';
+ }
+ if(e.tipo==='inicio')return 'Comienzo de esta fase de la búsqueda.';
+ if(e.tipo==='fin')return e.resultado==='exito'?'La fase terminó con éxito.':'La fase no encontró una solución bajo las condiciones probadas.';
  return 'Información registrada durante la ejecución.';
+}
+
+function Cierre({conclusion,recortada}){
+ return <div className="traza-actual traza-cierre">
+  <strong>Reproducción terminada</strong>
+  {recortada&&<p>Terminó el fragmento conservado. La última llamada visible no representa el estado final del motor.</p>}
+  {conclusion?<>
+   <p>{conclusion.hayAcuerdo?`${conclusion.alternativas===1?'Se encontró':'Se encontraron'} ${conclusion.alternativas} ${conclusion.alternativas===1?'opción':'opciones'} para las ${conclusion.personas} personas con la vaquita consultada.`:'No se encontró un acuerdo para todo el grupo con las condiciones de esta consulta.'}</p>
+   {conclusion.coberturaEstado==='completa'&&<p>Con la misma vaquita se comprobó una opción para {conclusion.personasCubiertas} de {conclusion.personas} personas. Podés ver el reparto en el resultado.</p>}
+   {conclusion.coberturaEstado==='limite_tiempo'&&<p>La búsqueda con menos asistentes llegó al límite de tiempo. No se pudo determinar cuántas personas podrían cubrirse.</p>}
+   {conclusion.coberturaEstado==='sin_cobertura'&&<p>Tampoco se encontró un grupo más pequeño que cumpla las condiciones manteniendo la misma vaquita.</p>}
+   {conclusion.mejoraPresupuestoEstado==='limite_tiempo'&&<p>La búsqueda de una mejora con más dinero llegó al límite de tiempo; esa mejora quedó sin determinar.</p>}
+  </>:<p>La consulta ya terminó. Volvé al resultado para ver su conclusión; este registro no incluye un resumen final.</p>}
+ </div>;
 }
 
 export default function Traza({traza}){
@@ -50,65 +69,77 @@ export default function Traza({traza}){
    motor:eventos.find(e=>e.motor)?.motor,
    exitos:consultas.filter(e=>e.resultado==='exito').length,
    fallas:consultas.filter(e=>e.resultado==='falla').length,
+   errores:consultas.filter(e=>e.resultado==='error').length,
   };
  },[eventos]);
 
  if(!eventos.length)return <p className="vacio">Esta respuesta no trae registro de ejecución. Reiniciá el backend para usar la versión con traza.</p>;
 
  const actual=visibles>0?eventos[visibles-1]:null;
- const pila=pilaHasta(eventos,visibles-1);
  const terminado=visibles>=eventos.length;
+ const recortada=traza.omitidos>0;
+ const pila=terminado?[]:pilaHasta(eventos,visibles-1);
+ const contexto=actual?.contexto||[...pila].reverse().find(e=>e.contexto)?.contexto;
  const c=traza.contadores||{};
+ const consultas=traza.consultas||resumen;
+ const hayCierre=terminado&&(recortada||traza.conclusion);
 
  return <section className="traza">
-  <p className="traza-intro">Esta es la ejecución real que registró el motor Prolog para esta consulta. Cada línea es un predicado llamado, una pregunta de sí o no al motor, o un dato del razonamiento. La animación reproduce ese registro en orden.</p>
+  <p className="traza-intro">La consulta ya terminó. Acá podés reproducir sus fases y comprobaciones registradas; no son todas las combinaciones ni cada paso interno de Prolog.</p>
+  {recortada&&<p className="traza-nota traza-recorte"><strong>Registro recortado:</strong> se conservaron los primeros {eventos.length} de {traza.total} eventos. Los {traza.omitidos} restantes no se guardaron. El resultado final se calculó por separado de esta reproducción.</p>}
 
   <div className="traza-resumen">
-   {resumen.motor&&<div><small>Motor usado</small><strong>{resumen.motor}</strong></div>}
-   <div><small>Pasos registrados</small><strong>{traza.total}</strong></div>
-   <div><small>Consultas</small><strong><span className="ok">✓ {resumen.exitos}</span> · <span className="ko">✗ {resumen.fallas}</span></strong></div>
-   <div><small>Tiempo en Prolog</small><strong>{traza.duracionMs} ms</strong></div>
+   <div><small>Eventos generados</small><strong>{traza.total}</strong><span>{eventos.length} disponibles para reproducir</span></div>
+   <div><small>{traza.consultas?'Consultas · ejecución completa':'Consultas · fragmento conservado'}</small><strong><span className="ok">✓ {consultas.exitos}</span> · <span className="ko">✗ {consultas.fallas}</span>{consultas.errores>0&&<span> · ! {consultas.errores}</span>}</strong><span>Con solución / sin solución{consultas.errores>0?' / interrumpidas':''}</span></div>
+   <div><small>Tiempo de la consulta</small><strong>{Number(traza.duracionMs/1000).toLocaleString('es-AR',{maximumFractionDigits:2})} s</strong><span>La animación tiene su propio ritmo</span></div>
+   {c.cotas_fd>0&&<div><small>Límites probados · CLP(FD)</small><strong>{c.cotas_fd}</strong><span>En toda la ejecución</span></div>}
    {c.candidatos>0&&<div><small>Combinaciones generadas</small><strong>{c.candidatos} → {c.validos} válidas</strong></div>}
    {c.estados_dp>0&&<div><small>Estados por categoría</small><strong>{c.estados_dp}</strong></div>}
-   {c.cotas_fd>0&&<div><small>Cotas probadas con CLP(FD)</small><strong>{c.cotas_fd}</strong></div>}
   </div>
 
   <div className="traza-controles" role="group" aria-label="Controles de reproducción">
    <button type="button" onClick={()=>{if(terminado)setVisibles(0);setCorriendo(r=>!r||terminado)}}>{corriendo?'⏸ Pausar':terminado?'↺ Repetir':'▶ Reproducir'}</button>
    <button type="button" className="secundario" disabled={terminado} onClick={()=>{setCorriendo(false);setVisibles(v=>Math.min(eventos.length,v+1))}}>Paso siguiente</button>
-   <button type="button" className="secundario" disabled={terminado} onClick={()=>{setCorriendo(false);setVisibles(eventos.length)}}>⏭ Mostrar todo</button>
+   <button type="button" className="secundario" disabled={terminado} onClick={()=>{setCorriendo(false);setVisibles(eventos.length)}}>⏭ Ir al cierre</button>
    <label>Velocidad <select value={velocidad} onChange={e=>setVelocidad(e.target.value)}><option value="lento">Lenta</option><option value="normal">Normal</option><option value="rapido">Rápida</option></select></label>
    <span className="traza-progreso" aria-hidden="true"><span style={{width:`${eventos.length?100*visibles/eventos.length:0}%`}}/></span>
-   <span className="traza-contador">{visibles}/{eventos.length}</span>
+   <span className="traza-contador">{visibles}/{eventos.length} eventos</span>
   </div>
 
-  <div className="traza-ahora" aria-live="polite">
+  <div className={`traza-ahora${hayCierre?' traza-final':''}`} aria-live="polite">
    <div className="traza-pila">
-    <small>Pila de llamadas</small>
-    {pila.length?pila.map(p=><code key={p.n}>{p.pred}</code>):<span className="traza-vacia">{terminado?(traza.omitidos>0?'Fin del registro visible':'Ejecución terminada'):'—'}</span>}
+    <small>{terminado?'Estado de la reproducción':'Fases de este evento'}</small>
+    {pila.length?pila.map(p=><code key={p.n}>{p.pred}</code>):<span className="traza-vacia">{terminado?(recortada?'Fin del registro visible':'Reproducción terminada'):'Esperando el primer evento'}</span>}
    </div>
-   {actual&&<div className={'traza-actual '+actual.resultado}>
-    <code>{actual.pred}</code>
-    <p>{actual.texto}</p>
-    <small>{explicar(actual)}</small>
-   </div>}
+   {hayCierre?<Cierre conclusion={traza.conclusion} recortada={recortada}/>:actual?<div className={'traza-actual '+actual.resultado}>
+    {contexto?<>
+     <strong>{contexto.personas} personas · {contexto.presupuestoActivo===false?'sin aplicar el límite de la vaquita':`vaquita ${pesos(contexto.presupuesto)}`}</strong>
+     <p>{criterios[contexto.criterio]||actual.texto}</p>
+     {actual.tipo!=='inicio'&&actual.tipo!=='fin'&&<p>{actual.texto}</p>}
+     {contexto.invitados?.length>0&&<p className="traza-grupo"><b>Grupo probado:</b> {contexto.invitados.join(', ')}</p>}
+     <small>{explicar(actual)}</small>
+     <details className="traza-contexto"><summary>Condiciones y predicado</summary><code>{actual.pred}</code><p>{actual.texto}</p><p>Condiciones negociables activas: {contexto.condiciones?.join(', ')||'ninguna'}. Los gustos y las restricciones alimentarias siguen vigentes.</p><p>Compras anteriores excluidas en esta prueba: {contexto.comprasExcluidas??'sin dato'}. Máximo de productos modificados: {contexto.maxCambios??'sin dato'}. Mínimo de primeras opciones: {contexto.minPrimerasOpciones??'sin dato'}.</p></details>
+    </>:<><code>{actual.pred}</code><p>{actual.texto}</p><small>{explicar(actual)}</small></>}
+   </div>:<div className="traza-actual"><p>Usá «Paso siguiente» para recorrer las comprobaciones o «Ir al cierre» para ver cómo terminó.</p></div>}
   </div>
 
-  <ol className="traza-lista" ref={lista}>
-   {eventos.slice(0,visibles).map((e,i)=><li key={e.n} className={`traza-ev ${e.tipo} ${e.resultado}${i===visibles-1?' actual':''}`} style={{paddingLeft:12+e.nivel*18}}>
-    <span className="traza-t">{e.t} ms</span>
-    <span className="traza-marca" aria-label={e.resultado}>{e.tipo==='inicio'?'→':e.tipo==='fin'?'←':marcas[e.resultado]}</span>
-    <code>{e.pred}</code>
-    <span className="traza-texto">{e.tipo==='fin'?`terminó (${e.resultado==='exito'?'éxito':e.resultado}) en ${e.ms} ms`:e.texto}</span>
-   </li>)}
-  </ol>
-  {traza.omitidos>0&&terminado&&<p className="traza-nota">Se muestran los primeros {eventos.length} pasos; otros {traza.omitidos} se ejecutaron pero no se registraron, para que la respuesta no sea demasiado pesada.</p>}
+  <details className="traza-registro"><summary>Ver eventos técnicos ({eventos.length} conservados)</summary>
+   <ol className="traza-lista" ref={lista}>
+    {eventos.slice(0,visibles).map((e,i)=><li key={e.n} className={`traza-ev ${e.tipo} ${e.resultado}${i===visibles-1?' actual':''}`} style={{paddingLeft:12+Math.min(e.nivel,6)*18}}>
+     <span className="traza-t">{e.t} ms</span>
+     <span className="traza-marca" aria-label={e.resultado}>{e.tipo==='inicio'?'→':e.tipo==='fin'?'←':marcas[e.resultado]}</span>
+     <code>{e.pred}</code>
+     <span className="traza-texto">{e.tipo==='fin'?`terminó (${e.resultado==='exito'?'éxito':e.resultado}) en ${e.ms} ms`:e.texto}</span>
+    </li>)}
+   </ol>
+  </details>
 
   <details className="traza-leyenda"><summary>Cómo leer esta vista</summary>
-   <p><b>→ / ←</b> entrada y salida de un predicado, con su duración. La sangría muestra qué predicado llamó a cuál.</p>
-   <p><b className="ok">✓</b> la consulta tuvo solución. <b className="ko">✗</b> no tuvo solución bajo esas condiciones. Los eventos siguientes muestran qué consulta se probó después; este registro resume fases y consultas, no cada paso interno del backtracking.</p>
-   <p><b>factible/2</b> pregunta si existe algún plan con ciertas condiciones. Sobre esa pregunta se arman el núcleo del conflicto (<code>reducir_conflicto/4</code>), la revisión mínima (<code>reparacion_k/5</code>) y la búsqueda binaria del presupuesto (<code>minimo_centavos/5</code>).</p>
-   <p><b>probar_cota_fd/5</b> aparece con gustos por invitado: CLP(FD) optimiza cada objetivo probando cotas con <code>labeling/2</code>.</p>
+   {resumen.motor&&<p><b>Motor utilizado:</b> {resumen.motor}</p>}
+   <p><b>→ / ←</b> entrada y salida de una fase instrumentada, con su duración. La sangría indica su anidación. El recorte puede dejar una entrada sin su salida en el fragmento visible.</p>
+   <p><b className="ok">✓</b> consulta con solución bajo las condiciones probadas. <b className="ko">✗</b> consulta sin solución: es una respuesta lógica, no un error del programa. <b>!</b> comprobación interrumpida. Estos contadores no son cantidades de acuerdos finales.</p>
+   <p><b>factible/2</b> pregunta si existe algún plan con ciertas condiciones. Sobre esa pregunta se arman el diagnóstico del conflicto, la revisión de condiciones y la búsqueda del presupuesto mínimo.</p>
+   <p><b>probar_cota_fd/5</b> comprueba si existe una solución al imponer un límite de costo, cambios o primeras preferencias. No cuenta combinaciones individuales.</p>
   </details>
  </section>;
 }

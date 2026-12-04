@@ -274,3 +274,20 @@ th, td, li { border-color:#594164; }
 .ejemplos-rapidos h3{margin:0 0 6px;font-size:17px}.ejemplos-rapidos p{font-size:13px;margin:6px 0;line-height:1.45}.ejemplos-rapidos small{color:#d4c4e2}
 .ejemplos-vaquita{display:flex;gap:8px;margin-top:12px}.ejemplos-vaquita button{flex:1;min-width:0;padding:8px 4px;margin:0;font-size:12px}.ejemplos-vaquita span{display:block;margin-top:4px}
 @media(max-width:650px){.ejemplos-rapidos{grid-template-columns:1fr}}
+
+/* Reproducción de la traza: distinguir el fragmento del resultado final. */
+.traza-recorte{padding:10px 14px;margin:10px 0;border:1px solid #9975b5;border-left:3px solid #c4a0f7;border-radius:10px;background:#30213e;color:#e9d5ff;line-height:1.5}
+.traza-resumen>div>span{display:block;margin-top:4px;font-size:11px;color:#bca7ca}
+.traza-final{grid-template-columns:1fr}
+.traza-final .traza-pila{display:none}
+.traza-cierre{border-color:#b68ce2}
+.traza-actual strong{color:#f5f0fa;font-size:16px}
+.traza-actual .traza-grupo{font-size:13px;line-height:1.6;color:#e3d6ef;overflow-wrap:anywhere}
+.traza-contexto{margin-top:10px;font-size:12px}
+.traza-contexto p{font-size:12px}
+.traza-contexto code{overflow-wrap:anywhere}
+.traza-registro{margin:12px 0}
+.traza-registro>summary,.traza-leyenda>summary{cursor:pointer;color:#dbc4ef;font-size:13px;padding:8px 0}
+.traza-registro .traza-lista{margin-top:10px}
+.traza-ev .traza-texto{min-width:0;overflow-wrap:anywhere}
+@media(max-width:650px){.traza-resumen{grid-template-columns:repeat(2,minmax(0,1fr))}.traza-pila code{overflow-wrap:anywhere}.traza-ev{flex-wrap:wrap}.traza-controles{gap:8px}.traza-controles button{padding:9px 10px}.traza-contador{width:100%}}
