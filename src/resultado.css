@@ -1,0 +1,84 @@
+/* Resultado de la consulta: una decisión visible por vez. */
+.modal-body .resultado-claro{margin:0;padding:0;border:0;background:none;box-shadow:none}
+.resultado-claro{--qpsi-suave:#c9bad8;--qpsi-borde:#655073;--qpsi-acento:#d7b6ff;color:#f5f0fa}
+.resultado-claro p{margin:0;font-size:15px;line-height:1.5;color:var(--qpsi-suave)}
+.resultado-claro h2,.resultado-claro h3{margin:0;line-height:1.25}
+.resultado-claro .vaquita-disponible{gap:9px;margin:0 0 14px;padding:0 0 12px}
+.resultado-claro .vaquita-disponible>strong{font-size:24px;line-height:1.15;font-variant-numeric:tabular-nums}
+.resultado-claro .vaquita-disponible>span:last-child{margin-left:auto}
+.resultado-claro .qpsi-escenarios{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px;padding:4px;background:#130d1dd9;border:1px solid #463351;border-radius:12px}
+.resultado-claro .qpsi-escenarios button{flex:1 1 auto;padding:9px 12px;border-radius:8px;font-size:13px;background:transparent;border-color:transparent;box-shadow:none;min-height:40px}
+.resultado-claro .qpsi-escenarios button[aria-selected=true]{color:#21132d;background:linear-gradient(145deg,#e4c8ff,#be91ee);border-color:#e9d5ff;box-shadow:inset 0 1px #fff6,0 2px 4px #0005;font-weight:700}
+.resultado-claro .qpsi-panel{min-width:0}
+.resultado-claro .qpsi-conclusion{margin-bottom:13px}
+.resultado-claro .qpsi-conclusion h2{font-size:clamp(21px,2.5vw,26px);letter-spacing:-.35px;margin:4px 0 6px;color:#f5f0fa}
+.resultado-claro .qpsi-estado{display:inline-block;color:#c0e5ca;font-size:13px;font-weight:700;letter-spacing:.45px}
+.resultado-claro .qpsi-sin-acuerdo .qpsi-estado{color:#edc58f}
+.resultado-claro .qpsi-opciones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:13px}
+.resultado-claro .qpsi-opciones button{display:grid;gap:3px;min-width:0;text-align:left;padding:9px 12px;border-color:#655073;background:#20162b;border-radius:11px;box-shadow:inset 0 1px #fff1;transition:border-color .15s,background .15s}
+.resultado-claro .qpsi-opciones button[aria-checked=true]{background:linear-gradient(140deg,#493255,#2f213c);border-color:#d7b6ff;box-shadow:inset 0 1px #efdfff3b,0 0 0 1px #d7b6ff}
+.resultado-claro .qpsi-opciones button span{font-size:14px;color:#e4caff}
+.resultado-claro .qpsi-opciones button strong{font-size:18px;font-variant-numeric:tabular-nums}
+.resultado-claro .qpsi-opciones button small{font-size:13px;color:#cabbda;line-height:1.4}
+.resultado-claro .qpsi-cifras{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px;padding:13px 16px;background:linear-gradient(115deg,#30213e,#21172d);border:1px solid var(--qpsi-borde);border-radius:12px;box-shadow:inset 0 1px #f5eaff15}
+.resultado-claro .qpsi-cifras>div+div{border-left:1px solid #594168;padding-left:16px}
+.resultado-claro .qpsi-cifras dt{font-size:14px;color:var(--qpsi-suave);margin-bottom:3px}
+.resultado-claro .qpsi-cifras dd{margin:0;font-size:25px;font-weight:750;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+.resultado-claro .qpsi-saldo dd{color:#c0e5ca}
+.resultado-claro .qpsi-faltante dd{color:#f3bfab}
+.resultado-claro .qpsi-resumen-plan{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;margin:0 0 14px}
+.resultado-claro .qpsi-compra-resumen h3,.resultado-claro .qpsi-cambios h3{font-size:16px;margin-bottom:8px}
+.resultado-claro .qpsi-compra-resumen h3 span{font-size:13px;font-weight:400;margin-left:7px;color:var(--qpsi-suave)}
+.resultado-claro .qpsi-compra-resumen dl{margin:0;display:grid;gap:7px}
+.resultado-claro .qpsi-compra-resumen dl>div{display:grid;grid-template-columns:55px minmax(0,1fr);gap:10px}
+.resultado-claro .qpsi-compra-resumen dt{font-size:14px;color:#e3c9f6;font-weight:600}
+.resultado-claro .qpsi-compra-resumen dd{margin:0;font-size:14px;line-height:1.45;color:var(--qpsi-suave);overflow-wrap:anywhere}
+.resultado-claro .qpsi-cambios ul{margin:6px 0 0;display:grid;gap:4px}
+.resultado-claro .qpsi-cambios li{display:list-item;list-style:disc;margin-left:16px;padding:0;border:0;font-size:14px;color:#e9d9f3;line-height:1.45}
+.resultado-claro .qpsi-mas{font-size:13px;color:#c6aed9}
+.resultado-claro p.qpsi-mas{margin-top:6px}
+.resultado-claro .qpsi-preferencias{margin-top:9px;font-size:14px}
+.resultado-claro .qpsi-preferencias strong{color:#f0e5fa}
+.resultado-claro .qpsi-acciones{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.resultado-claro .qpsi-acciones button{font-size:14px;margin:0;padding:10px 14px;min-height:42px}
+.resultado-claro .qpsi-acciones p{flex:1 1 190px;font-size:13px}
+.resultado-claro .qpsi-principal{background:linear-gradient(145deg,#e1c0ff,#b486e6);border-color:#ebd6ff;box-shadow:inset 0 1px #fff8,0 3px 0 #6b449a,0 6px 12px #0004;color:#21132d;font-weight:750}
+.resultado-claro button:disabled{cursor:not-allowed;opacity:.55;transform:none}
+.resultado-claro .qpsi-beneficio{padding:9px 12px;background:#31223f;border-left:3px solid #c6a2ed;border-radius:5px;margin:0 0 13px;color:#eadcf5}
+.resultado-claro .qpsi-nota{font-size:13px;margin-top:12px;line-height:1.5}
+.resultado-claro .qpsi-siguiente-accion{padding:16px;margin:0 0 14px;border-radius:12px}
+.resultado-claro .qpsi-siguiente-accion h3{font-size:23px;margin:6px 0}
+.resultado-claro .qpsi-siguiente-accion p+p{margin-top:6px}
+.resultado-claro .qpsi-etiqueta{font-size:13px;font-weight:600;color:#dcc2f2}
+.resultado-claro .qpsi-causa{border-left:3px solid #d9b981;padding:8px 12px;background:#31233491;border-radius:4px}
+.resultado-claro .qpsi-causa>strong{display:block;font-size:14px;margin-bottom:4px;color:#f1debd}
+.resultado-claro .qpsi-causa p{font-size:14px}
+.resultado-claro .qpsi-causa p+p{margin-top:5px}
+.resultado-claro .qpsi-pista{margin-top:12px;font-size:14px}
+.resultado-claro .qpsi-limite{margin-top:10px;color:#f3d29f;font-size:14px}
+.resultado-claro .qpsi-reparto-parcial{display:grid;gap:6px;margin-top:13px;padding:10px 12px;background:#261a32;border-radius:8px}
+.resultado-claro .qpsi-reparto-parcial p{font-size:14px;overflow-wrap:anywhere}
+.resultado-claro .qpsi-mas-informacion{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;border-top:1px solid #503b60;margin-top:16px;padding-top:12px}
+.resultado-claro .qpsi-mas-informacion>.secundario{margin:0;font-size:14px;min-height:38px;padding:8px 12px}
+.resultado-claro .qpsi-mas-informacion>details{flex:1 1 230px;margin:0;font-size:14px;padding-top:9px}
+.resultado-claro .qpsi-mas-informacion>details p{font-size:14px;margin-top:9px}
+.resultado-claro :is(button,summary):focus-visible{outline:3px solid #efdfff;outline-offset:3px}
+@media(hover:hover){.resultado-claro .qpsi-opciones button:hover{border-color:#d7b6ff}.resultado-claro .qpsi-principal:not(:disabled):hover{filter:brightness(1.06)}}
+@media(max-width:650px){.resultado-claro .qpsi-resumen-plan{grid-template-columns:1fr;gap:14px}.resultado-claro .vaquita-disponible>span:last-child{margin-left:0;flex-basis:100%}.resultado-claro .qpsi-cifras{padding:11px;gap:8px}.resultado-claro .qpsi-cifras dd{font-size:23px}.resultado-claro .qpsi-cifras>div+div{padding-left:11px}.resultado-claro .qpsi-opciones button{padding:8px;gap:4px}.resultado-claro .qpsi-opciones button strong{font-size:16px}.resultado-claro .qpsi-opciones button small{font-size:13px}.resultado-claro .qpsi-acciones .qpsi-principal{width:100%}.resultado-claro .qpsi-mas-informacion{gap:7px}.resultado-claro .qpsi-escenarios button{font-size:14px;padding:8px}.resultado-claro .qpsi-conclusion h2{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.resultado-claro button{transition:none;transform:none;animation:none}}
+
+/* En pantallas angostas se apilan importes, sin reducir la tipografía. */
+.resultado-claro :is(.qpsi-compra-resumen,.qpsi-cambios,.qpsi-cifras>div,.qpsi-resumen-plan>div){min-width:0}
+.resultado-claro :is(.qpsi-compra-resumen dd,.qpsi-cambios li,.qpsi-causa p,.qpsi-preferencias,.qpsi-reparto-parcial p){overflow-wrap:anywhere}
+@media(max-width:480px){
+ .resultado-claro .qpsi-opciones{grid-template-columns:minmax(0,1fr)}
+ .resultado-claro .qpsi-opciones button{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:10px 12px}
+ .resultado-claro .qpsi-opciones button span{min-width:0;overflow-wrap:anywhere}
+ .resultado-claro .qpsi-opciones button strong{font-size:18px;text-align:right}
+ .resultado-claro .qpsi-opciones button small{grid-column:1/-1;min-width:0}
+ .resultado-claro .qpsi-cifras{grid-template-columns:minmax(0,1fr);gap:10px}
+ .resultado-claro .qpsi-cifras>div+div{border-left:0;border-top:1px solid #594168;padding-left:0;padding-top:10px}
+ .resultado-claro .qpsi-cifras dd{overflow-wrap:anywhere}
+ .resultado-claro .qpsi-acciones button{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ .resultado-claro .qpsi-mas-informacion>details{min-width:0}
+}

@@ -1,59 +1,18 @@
-.modal-panel:has(.cerebro-prolog){max-width:1120px}
-.cerebro-prolog{--mente-borde:#705486;--mente-texto:#e7daef;color:#f5f0fa}
-.cerebro-intro{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:#cdbbdf;font-size:12px;margin-bottom:12px}
-.cerebro-metricas{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-.cerebro-metricas>div{padding:10px 14px;background:linear-gradient(135deg,#382747,#20162c);border:1px solid var(--mente-borde);border-radius:12px;box-shadow:inset 0 1px 0 #ffffff16}
-.cerebro-metricas span{display:block;font-size:11px;color:#cdbbdf}.cerebro-metricas strong{display:block;font-size:20px;margin-top:4px}
-.cerebro-relato{border-left:3px solid #c4a0f7;padding:8px 14px;margin:14px 0 2px;background:#241a3277;min-height:94px}
-.cerebro-relato h3{font-size:20px;margin:5px 0}.cerebro-relato p{font-size:13px;line-height:1.45;margin:5px 0;color:var(--mente-texto)}
-.cerebro-relato.descartada{border-color:#ffa9b2}.cerebro-relato.viable{border-color:#9de3c7}.cerebro-relato.parcial{border-color:#efd098}
-.cerebro-escena{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 160px minmax(0,1fr);grid-template-rows:1fr 1fr;gap:14px 36px;padding:16px 0;min-height:244px;background:radial-gradient(ellipse at center,#8d43c72b,transparent 65%)}
-.cerebro-conexiones{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.cerebro-conexiones path{fill:none;stroke:#ab80d4;stroke-width:1.7;stroke-dasharray:5 7;opacity:.6}
-.cerebro-nucleo{position:relative;grid-column:2;grid-row:1/3;align-self:center;text-align:center;z-index:1;filter:drop-shadow(0 0 16px #be7fff44)}
-.cerebro-nucleo svg{display:block;width:160px;height:180px}.cerebro-orbita{fill:none;stroke:#c4a0f7;stroke-width:1;stroke-dasharray:3 12;opacity:.45}.cerebro-orbita.interna{stroke-dasharray:35 10;opacity:.25}
-.cerebro-estado{font-size:10px;letter-spacing:1px;color:#dfc9f4}.cerebro-nucleo.pensando .cerebro-neuronas{animation:mente-luz 1.8s ease-in-out infinite alternate}.cerebro-nucleo.pensando .cerebro-orbita{transform-origin:80px 80px;animation:mente-giro 22s linear infinite}
-.cerebro-invitado{position:relative;z-index:1;min-width:0;border:1px solid var(--mente-borde);border-radius:14px;background:linear-gradient(145deg,#3a294b,#20162b);box-shadow:inset 0 1px 0 #f4dfff19,0 8px 18px #0003;padding:12px 14px;margin:0!important}
-.cerebro-invitado.puesto-0{grid-area:1/1}.cerebro-invitado.puesto-1{grid-area:1/3}.cerebro-invitado.puesto-2{grid-area:2/1}.cerebro-invitado.puesto-3{grid-area:2/3}
-.cerebro-invitado>div{display:flex;gap:8px;align-items:center}.cerebro-invitado strong{font-size:14px;overflow-wrap:anywhere}.cerebro-avatar{display:grid;place-items:center;width:26px;height:26px;flex:0 0 26px;border-radius:50%;background:#6a428d;color:white;font-size:12px}
-.cerebro-invitado p{margin:8px 0 4px;font-size:13px;line-height:1.3;overflow-wrap:anywhere}.cerebro-invitado small{font-size:11px;color:#d4c4e2}.cerebro-invitado.preferida{border-color:#9de3c7}.cerebro-invitado.preferida small{color:#b6f1d8}.cerebro-invitado.fuera{border-color:#e4b37d}.cerebro-invitado.fuera small{color:#f5d3a7}
-.cerebro-grupo{grid-column:3;grid-row:1/3;align-self:center;font-size:14px;z-index:1}.cerebro-grupo p{font-size:13px}
-.cerebro-paginas{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:10px}.cerebro-paginas button{font-size:11px;padding:6px 10px}
-.cerebro-evidencia{font-size:12px}.cerebro-evidencia details{margin:6px 0;padding:8px 12px;border:1px solid #584067;border-radius:10px}.cerebro-evidencia summary{cursor:pointer;color:#e1c8f7}.cerebro-evidencia li{display:flex;justify-content:space-between;gap:15px;padding:5px 0}.cerebro-evidencia ul{list-style:none;padding:0}
-.cerebro-reproductor{position:sticky;bottom:-20px;background:linear-gradient(#241a32,#191121);border-top:1px solid #705486;padding:10px 0 8px;z-index:3;margin-top:10px;box-shadow:0 -8px 16px #100d1833}
-.cerebro-progreso{font-size:11px;display:flex;align-items:center;gap:12px;color:#d9c5e9}.cerebro-progreso input{flex:1;min-width:0;accent-color:#c4a0f7;padding:0;height:16px}
-.cerebro-controles{display:flex;gap:8px;align-items:center;margin-top:9px;flex-wrap:wrap}.cerebro-controles button{padding:9px 14px;font-size:12px}.cerebro-controles .principal{width:auto;margin:0;flex:1}.cerebro-controles label{display:flex;align-items:center;gap:8px;font-size:11px;color:#d9c5e9}.cerebro-controles select{padding:7px;font-size:12px;max-width:115px}
-.cerebro-nota{font-size:11px;color:#c5b5d4;line-height:1.4;margin:12px 0 0}
-@keyframes mente-luz{from{opacity:.35}to{opacity:1}}@keyframes mente-giro{to{transform:rotate(360deg)}}
-@media(max-width:650px){.cerebro-escena{grid-template-columns:1fr 1fr;gap:8px;min-height:0;padding-top:4px}.cerebro-nucleo{grid-column:1/3;grid-row:1;width:100px;justify-self:center}.cerebro-nucleo svg{width:100px;height:112px}.cerebro-invitado.puesto-0{grid-area:2/1}.cerebro-invitado.puesto-1{grid-area:2/2}.cerebro-invitado.puesto-2{grid-area:3/1}.cerebro-invitado.puesto-3{grid-area:3/2}.cerebro-invitado{padding:9px}.cerebro-conexiones{display:none}.cerebro-grupo{grid-column:1/3;grid-row:2;text-align:center}.cerebro-metricas{gap:6px}.cerebro-metricas>div{padding:8px}.cerebro-metricas strong{font-size:15px}.cerebro-relato h3{font-size:17px}.cerebro-controles{gap:6px}.cerebro-controles label{width:100%;justify-content:flex-end}.cerebro-reproductor{bottom:-10px}}
+.modal-panel:has(.cerebro-prolog){max-width:980px;width:min(980px,calc(100vw - 32px));min-width:0}
+.modal-body .cerebro-prolog{margin:0;padding:0;border:0;background:none;box-shadow:none;min-width:0;color:#f5f0fa}
+.cerebro-prolog{--mente-borde:#705486;--mente-texto:#e7daef;min-width:0}
+.cerebro-intro{display:flex;align-items:center;gap:12px;margin-bottom:12px}.cerebro-intro strong{font-size:16px}.cerebro-intro p{font-size:13px;color:#cdbbdf;margin:3px 0 0}.cerebro-contador{margin-left:auto;font-size:13px;color:#d4c4e2;white-space:nowrap}
+.cerebro-icono{width:48px;height:48px;flex:0 0 48px;filter:drop-shadow(0 2px 8px #be7fff33)}.cerebro-orbita{fill:none;stroke:#c4a0f7;stroke-width:2;stroke-dasharray:3 12;opacity:.6}.cerebro-icono.pensando .cerebro-orbita{transform-origin:80px 80px;animation:mente-giro 22s linear infinite}
+.cerebro-contexto{display:flex;flex-wrap:wrap;align-items:center;gap:5px 16px;font-size:13px;color:#d9c5e9;padding:9px 12px;background:#181120;border-radius:9px;border:1px solid #594367}.cerebro-contexto strong{color:#f5f0fa;margin-left:4px}.cerebro-contexto.otro-escenario{border-color:#9d8358}
+.cerebro-relato{border-left:3px solid #c4a0f7;padding:10px 14px;margin:12px 0;background:#241a3277}.cerebro-relato h3{font-size:21px;margin:6px 0}.cerebro-relato p{font-size:15px;line-height:1.5;margin:6px 0 0;color:var(--mente-texto)}.cerebro-relato .badge{font-size:13px;letter-spacing:1.5px}.cerebro-relato.descartada{border-color:#ffa9b2}.cerebro-relato.viable{border-color:#9de3c7}.cerebro-relato.parcial{border-color:#efd098}
+.cerebro-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.cerebro-tabs button{font-size:14px;padding:8px 11px;min-height:36px}.cerebro-tabs [aria-selected=true]{background:linear-gradient(#dfc1ff,#b58aeb);border-color:#e9d5ff;color:#180e24}
+.cerebro-panel{border:1px solid #594367;border-radius:12px;padding:14px;background:linear-gradient(130deg,#2c2039,#1d1628);min-width:0;font-size:15px;line-height:1.45}.cerebro-resumen p{margin:8px 0}.cerebro-resumen p:last-child{margin-bottom:0}.cerebro-precio{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:8px}.cerebro-precio>span:first-child{font-size:13px;color:#d4c4e2}.cerebro-precio>strong{font-size:24px}.cerebro-precio>span:last-child{font-size:13px;color:#d4c4e2}.cerebro-grupo{color:#cdbbdf;font-size:13px}.cerebro-ayuda{font-size:13px;color:#d4c4e2;margin:0 0 10px}
+.cerebro-lista{display:grid;gap:8px}.cerebro-producto{display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid #574264;padding:8px 0}.cerebro-producto:last-child{border-bottom:0}.cerebro-producto>div{min-width:0;overflow-wrap:anywhere;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}.cerebro-producto span{color:#d4c4e2;font-size:13px}.cerebro-producto>strong{white-space:nowrap}.cerebro-linea{margin:0!important;padding:8px 10px;background:#1b1425;border-radius:8px;overflow-wrap:anywhere}
+.cerebro-invitado{display:grid;grid-template-columns:minmax(80px,1fr) minmax(0,2fr) minmax(80px,1fr);gap:8px;align-items:center;padding:9px 11px!important;margin:0!important;border:1px solid #705486;border-radius:10px;background:#21172d;min-width:0;overflow-wrap:anywhere}.cerebro-invitado strong{font-size:13px}.cerebro-invitado p{font-size:14px;margin:0}.cerebro-invitado small{font-size:13px;color:#d4c4e2}.cerebro-invitado.preferida{border-color:#749e8f}.cerebro-invitado.preferida small{color:#b6f1d8}.cerebro-invitado.fuera{border-color:#a18a65}.cerebro-invitado.fuera small{color:#f5d3a7}
+.cerebro-paginas{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;margin:12px 0 0}.cerebro-paginas button{font-size:14px;padding:8px 10px}.cerebro-ver-plan{font-size:14px;padding:9px 12px;margin-top:12px}
+.cerebro-reproductor{position:sticky;bottom:-20px;background:linear-gradient(#241a32,#191121);border-top:1px solid #705486;padding:10px 0 8px;z-index:3;margin-top:12px;box-shadow:0 -8px 16px #100d1833}.cerebro-progreso{font-size:13px;display:flex;align-items:center;gap:12px;color:#d9c5e9}.cerebro-progreso input{flex:1;min-width:0;accent-color:#c4a0f7;padding:0;height:16px}.cerebro-controles{display:flex;gap:8px;align-items:center;margin-top:9px;flex-wrap:wrap}.cerebro-controles button{padding:9px 14px;font-size:14px;min-height:38px}.cerebro-controles label{display:flex;align-items:center;gap:8px;font-size:13px;color:#d9c5e9;margin-left:auto}.cerebro-controles select{padding:7px;font-size:14px;max-width:115px}.cerebro-nota{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:#c5b5d4;line-height:1.4;margin-top:10px}.cerebro-nota button{font-size:14px;padding:8px 10px}
+.cerebro-espera{display:flex;gap:18px;align-items:center;padding:20px!important}.cerebro-espera .cerebro-icono{width:80px;height:80px;flex-basis:80px}.cerebro-espera h3{margin:0 0 10px}.cerebro-espera p{font-size:14px;margin:8px 0;color:#d4c4e2}
+@keyframes mente-giro{to{transform:rotate(360deg)}}
+@media(max-width:650px){.modal-panel:has(.cerebro-prolog){width:calc(100vw - 16px)}.cerebro-intro{gap:8px}.cerebro-intro strong{font-size:14px}.cerebro-intro p{font-size:13px}.cerebro-icono{width:38px;height:38px;flex-basis:38px}.cerebro-contexto{font-size:13px;gap:4px 12px}.cerebro-relato{padding:8px 10px}.cerebro-relato h3{font-size:18px}.cerebro-tabs{gap:5px}.cerebro-tabs button{font-size:14px;padding:7px 9px}.cerebro-panel{padding:11px}.cerebro-precio>strong{font-size:22px}.cerebro-precio>span:last-child{flex-basis:100%}.cerebro-invitado{grid-template-columns:minmax(70px,1fr) minmax(0,2fr);gap:4px 10px}.cerebro-invitado small{grid-column:2}.cerebro-controles{gap:6px}.cerebro-controles button{font-size:14px;padding:8px 10px;flex:1}.cerebro-controles label{width:100%;justify-content:flex-end}.cerebro-reproductor{bottom:-10px}.cerebro-paginas{font-size:13px;gap:5px}.cerebro-paginas button{font-size:14px;padding:7px}.cerebro-espera{padding:10px!important}.cerebro-espera .cerebro-icono{width:50px;height:50px;flex-basis:50px}}
 @media(prefers-reduced-motion:reduce){.cerebro-prolog *{animation:none!important;transition:none!important}}
-@media(forced-colors:active){.cerebro-invitado,.cerebro-metricas>div,.cerebro-relato{border:1px solid CanvasText}.cerebro-invitado small,.cerebro-nota{color:CanvasText}}
-
-/* El visualizador usa todo el cuerpo del diálogo, sin otra tarjeta exterior. */
-.modal-body .cerebro-prolog{margin:0;padding:0;border:0;background:none;box-shadow:none;min-width:0}
-.modal-panel:has(.cerebro-prolog){width:min(1120px,calc(100vw - 32px));min-width:0}
-.modal-panel:has(.cerebro-prolog) .modal-body{min-width:0}
-.modal-panel:has(.cerebro-prolog) .modal-footer button{margin-bottom:0}
-.cerebro-escena{min-height:212px;gap:10px 28px;padding:10px 0}
-.cerebro-invitado{padding:10px 12px}
-.cerebro-nucleo svg{height:162px}
-.cerebro-reproductor{bottom:-20px}
-.cerebro-metricas>div{min-width:0}
-@media(max-width:650px){
- .modal-panel:has(.cerebro-prolog){width:calc(100vw - 16px)}
- .cerebro-intro{gap:4px;font-size:10px;margin-bottom:8px}
- .cerebro-metricas span{font-size:10px}
- .cerebro-metricas strong{font-size:14px;overflow-wrap:anywhere}
- .cerebro-relato{padding:6px 10px;margin:10px 0 0;min-height:0}
- .cerebro-relato h3{font-size:16px}
- .cerebro-relato p{font-size:12px}
- .cerebro-escena{min-height:0;gap:8px;padding:4px 0}
- .cerebro-nucleo{width:72px}.cerebro-nucleo svg{width:72px;height:81px}
- .cerebro-estado{font-size:9px}.cerebro-invitado strong{font-size:12px}
- .cerebro-invitado p{font-size:12px}.cerebro-invitado small{font-size:10px}
- .cerebro-controles button{padding:8px;font-size:11px}
- .cerebro-reproductor{bottom:-10px}
-}
-
-.cerebro-espera{text-align:center;padding:24px!important}.cerebro-espera .cerebro-nucleo{margin:0 auto;width:160px}.cerebro-espera p{max-width:580px;margin:12px auto;color:#d4c4e2}.cerebro-espera .cerebro-estado{display:none}
-
-.cerebro-compra-visible,.cerebro-problemas{border:1px solid #705486;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:12px;background:#241a32}.cerebro-compra-visible p{margin:5px 0;line-height:1.5}.cerebro-problemas ul{margin:6px 0;padding-left:18px}.cerebro-problemas li{display:list-item;padding:3px 0}
+@media(forced-colors:active){.cerebro-invitado,.cerebro-panel,.cerebro-relato,.cerebro-contexto,.cerebro-linea{border:1px solid CanvasText}.cerebro-invitado small,.cerebro-nota{color:CanvasText}.cerebro-tabs [aria-selected=true]{outline:2px solid Highlight}}

@@ -1,0 +1,27 @@
+/* Una compra y una pregunta por vista. */
+.modal-body .detalle-claro{border:0;background:none;padding:0;margin:0;box-shadow:none;min-width:0}
+.detalle-claro .detalle-claro-cabecera{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:0 0 16px;padding:0 0 16px;border-bottom:1px solid #635174}
+.detalle-etiqueta{font-size:14px;color:#d5bdeb}.detalle-claro-cabecera h3{font-size:32px;margin:4px 0;line-height:1.15}.detalle-claro-cabecera p{font-size:16px;margin:6px 0;color:#e3d8ed}
+.detalle-saldo{display:grid;gap:6px;text-align:right}.detalle-saldo span,.detalle-saldo small{font-size:14px;color:#cebfdb}.detalle-saldo strong{font-size:18px;color:#ecdcff}
+.detalle-claro .detalle-aviso{padding:12px 14px;background:#382943;border:1px solid #a58ab8;border-radius:12px;font-size:15px;line-height:1.5;margin:12px 0}
+.detalle-claro .detalle-aclaracion{color:#cbbbd8;font-size:14px;line-height:1.5;margin:12px 0}
+.detalle-navegacion{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.detalle-navegacion button{font-size:15px;padding:10px 16px}.detalle-navegacion [aria-selected=true]{background:linear-gradient(#d6b9fc,#ad7fe8);color:#21132f;border-color:#e5d1ff}
+.detalle-claro-contenido{min-height:220px}.detalle-seccion-titulo{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:16px 0 8px}.detalle-seccion-titulo h4{margin:0;font-size:17px}.detalle-seccion-titulo>span{font-size:14px;color:#cebfdb}
+.detalle-claro .detalle-lista-compra{padding:0;margin:0;list-style:none}.detalle-claro .detalle-lista-compra li{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid #4c3c5a;font-size:16px}.detalle-lista-compra li>div{min-width:0;display:grid;gap:4px}.detalle-lista-compra li>div>strong{overflow-wrap:anywhere}.detalle-lista-compra li>div>span{font-size:14px;color:#d6c8e2}.detalle-lista-compra small{font-size:13px;margin-left:10px;color:#bba6ce}.detalle-lista-compra li>strong{white-space:nowrap}
+.detalle-claro .acuerdo-por-persona{padding:0;list-style:none}.detalle-claro .acuerdo-por-persona li{padding:11px 14px;display:grid;grid-template-columns:minmax(100px,1fr) 3fr;gap:12px;font-size:15px;line-height:1.4;border-radius:10px;background:#251b32;border-left:3px solid #bda0db;margin-bottom:8px}.detalle-claro .acuerdo-por-persona .primera-opcion{border-left-color:#96dbc1}.detalle-claro .acuerdo-por-persona .sin-cubrir{border-left-color:#edbf88}.detalle-claro .acuerdo-por-persona strong{overflow-wrap:anywhere}.detalle-claro .detalle-lista-cambios{list-style:none;padding:0;margin:0}.detalle-claro .detalle-lista-cambios li{display:block;border-bottom:1px solid #4c3c5a;padding:12px 0;font-size:16px}
+@media(max-width:650px){.detalle-claro .detalle-claro-cabecera{align-items:flex-start;gap:12px}.detalle-claro-cabecera h3{font-size:27px}.detalle-saldo{max-width:45%}.detalle-saldo strong{font-size:16px}.detalle-navegacion button{padding:9px 11px;font-size:14px;flex:1}.detalle-seccion-titulo{flex-wrap:wrap}.detalle-claro .acuerdo-por-persona li{grid-template-columns:1fr;gap:4px}.detalle-lista-compra small{display:block;margin:3px 0 0}.detalle-claro-contenido{min-height:0}}
+@media(prefers-reduced-motion:reduce){.detalle-claro *{transition:none!important;animation:none!important}}
+
+.detalle-claro .detalle-lista-compra li>div>strong,.detalle-claro .acuerdo-por-persona strong{white-space:normal;overflow-wrap:anywhere}
+
+.detalle-claro :is(.detalle-claro-cabecera>div,.detalle-lista-compra li>div,.detalle-lista-compra li>div>span,.acuerdo-por-persona li>span){min-width:0}
+.detalle-claro :is(.detalle-lista-compra li>div>span,.acuerdo-por-persona li>span,.detalle-lista-cambios li,.detalle-aviso){overflow-wrap:anywhere}
+@media(max-width:480px){
+ .detalle-claro .detalle-claro-cabecera{flex-direction:column;align-items:stretch;gap:10px}
+ .detalle-claro .detalle-saldo{max-width:none;text-align:left;min-width:0}
+ .detalle-claro .detalle-saldo :is(strong,span,small){overflow-wrap:anywhere}
+ .detalle-claro .detalle-lista-compra li{gap:10px}
+ .detalle-claro .detalle-lista-compra li>div{flex:1 1 0}
+ .detalle-claro .detalle-navegacion button{min-width:0;white-space:normal}
+ .detalle-claro .detalle-seccion-titulo>*{min-width:0;overflow-wrap:anywhere}
+}
