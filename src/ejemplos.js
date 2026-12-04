@@ -32,4 +32,4 @@ export function prepararEjemplo(e,catalogo){
  const total=items.reduce((s,i)=>s+i.cantidad*buscar(i.producto).precio,0);
  return {nombre:e.nombre,personas:e.personas,sinGluten:Boolean(e.sinGluten),permitirQuitar:true,gustos:true,invitados,items,total};
 }
-export function vaquitaEjemplo(total,factor){return Math.min(1000000,Math.max(1,Math.round(total*factor)))}
+export function vaquitaEjemplo(total,factor){return Math.min(1000000,Math.max(1,Math.ceil(total*factor)))}

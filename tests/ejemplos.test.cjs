@@ -4,6 +4,7 @@ const {pathToFileURL}=require('node:url');
 const path=require('node:path');
 (async()=>{
  const {ejemplosRapidos,prepararEjemplo,vaquitaEjemplo}=await import(pathToFileURL(path.resolve(__dirname,'../src/ejemplos.js')).href);
+ assert.ok(vaquitaEjemplo(1.25,1.15)>=1.25,'La vaquita holgada no debe quedar por debajo del costo por redondeo');
  const response=await fetch(baseUrl+'/api/catalogo');assert.equal(response.status,200);
  const catalogo=await response.json(),version=response.headers.get('X-Catalogo-Version'),original=JSON.stringify(catalogo);
  for(const e of ejemplosRapidos){

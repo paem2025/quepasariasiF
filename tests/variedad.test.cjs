@@ -1,6 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {spawnSync}=require('node:child_process');
 const root=path.resolve(__dirname,'../..');
+const swipl=process.env.PROLOG_EXECUTABLE||(process.platform==='win32'?'C:/Program Files/swipl/bin/swipl.exe':'swipl');
 function producto(id,categoria,precio,porciones,dieta='sin_clasificar'){return{id,nombre:id,categoria,precio,porciones,unidad:'unidad',sinGluten:true,alcohol:false,dieta,paso:1}}
 function fixture(n=12){
  const foods=Array.from({length:n},(_,i)=>producto('comida_'+i,'comida',2000+i*100,2,['con_carne','vegetariano','vegano'][i%3]));
@@ -8,7 +9,7 @@ function fixture(n=12){
  const invitados=Array.from({length:20},(_,i)=>{const preferido=i%n,dieta=preferido%3===2?'vegano':preferido%3===1?'vegetariano':'sin_restriccion';return{nombre:'Persona '+(i+1),dieta,gustos:Object.fromEntries(foods.map((f,k)=>[f.id,k===preferido?'prefiere':k===(preferido+3)%n&&f.dieta===foods[preferido].dieta?'acepta':'rechaza']))}});
  return{catalogo,personas:20,presupuesto:100000,sinGluten:false,permitirQuitar:true,criterio:'satisfaccion',maxCambios:null,invitados,items:[...foods.map(f=>({producto:f.id,cantidad:1,fijo:false})),{producto:'agua',cantidad:5,fijo:false},{producto:'extra_0',cantidad:1,fijo:false}]};
 }
-function ejecutar(p){const t=Date.now();const r=spawnSync('C:/Program Files/swipl/bin/swipl.exe',['-q','-s',path.join(root,'prolog/principal.pl'),'--','evaluar'],{input:JSON.stringify(p),encoding:'utf8',timeout:55000,maxBuffer:12*1024*1024});assert.equal(r.status,0,r.stderr||String(r.error));const datos=JSON.parse(r.stdout);return{datos,ms:Date.now()-t}}
+function ejecutar(p){const t=Date.now();const r=spawnSync(swipl,['-q','-s',path.join(root,'prolog/principal.pl'),'--','evaluar'],{input:JSON.stringify(p),encoding:'utf8',timeout:55000,maxBuffer:12*1024*1024,windowsHide:true});assert.equal(r.status,0,r.stderr||String(r.error));const datos=JSON.parse(r.stdout);return{datos,ms:Date.now()-t}}
 function verificar(p,d){
  assert.ok(d.alternativas.length);
  const originales=new Map(p.items.map(i=>[i.producto,i.cantidad]));

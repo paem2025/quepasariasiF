@@ -13,4 +13,5 @@ html=m.exports({...base,asignaciones:[],personasCubiertas:undefined,personasSinC
 assert.match(html,/No se cargaron gustos individuales/);assert.doesNotMatch(html,/Queda fuera/);
 html=m.exports({...base,asignaciones:Array.from({length:20},(_,i)=>({nombre:'Persona '+i,comida:'Pollo',preferencia:'acepta'})),sinCubrir:[],personasCubiertas:20,personasSinCubrir:0});
 assert.equal((html.match(/class="opcion-aceptada"/g)||[]).length,5);assert.match(html,/Página 1 de 4/);
+html=m.exports({...base,asignaciones:[{nombre:'Juan',comida:'Asado',preferencia:'prefiere'},{nombre:'Paul',comida:'Pollo',preferencia:'acepta'}],sinCubrir:['Juan']});assert.equal((html.match(/class="sin-cubrir"/g)||[]).length,1);assert.equal((html.match(/<strong>Juan<\/strong>/g)||[]).length,2,'Mantiene separados los homónimos cubierto y sin cubrir');
 console.log('OK: primeras opciones, aceptadas, sin cobertura, sin perfiles y paginación compacta.');

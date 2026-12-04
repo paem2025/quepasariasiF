@@ -27,7 +27,25 @@ const ejemploGustos={...ejemplo,gustos:true,invitados:[
 function dietaCompatible(g,p){const d=g.dieta||'sin_restriccion';return d==='sin_restriccion'||(d==='vegetariano'&&['vegetariano','vegano'].includes(p.dieta))||(d==='vegano'&&p.dieta==='vegano')}
 ejemploGustos.invitados[3]={...ejemploGustos.invitados[3],dieta:'vegano',gustos:{asado:'rechaza',pollo:'rechaza',choripan:'rechaza',provoleta:'rechaza',hamburguesa_vegetal:'prefiere'}};
 ejemploGustos.invitados[4]={...ejemploGustos.invitados[4],dieta:'vegetariano',gustos:{asado:'rechaza',pollo:'rechaza',choripan:'rechaza',provoleta:'prefiere',hamburguesa_vegetal:'acepta'}};
-function cargar(){try{const moderno=localStorage.getItem('whatif-borrador-v4');const p=JSON.parse(moderno||localStorage.getItem('whatif-borrador-v3')||localStorage.getItem('whatif-plan-v2'));if(p&&Array.isArray(p.items)&&p.items.every(i=>i&&typeof i.producto==='string'&&(i.cantidad===''||(Number.isFinite(i.cantidad)&&i.cantidad>0&&i.cantidad<=30))&&typeof i.fijo==='boolean')&&(p.personas===''||(Number.isInteger(p.personas)&&p.personas>=1&&p.personas<=20)))return{...vacio,...p,items:p.items.map(i=>({...i,cantidad:!moderno&&i.cantidad!==''&&i.producto==='choripan'?i.cantidad/2:i.cantidad})),nombre:p.nombre||vacio.nombre};}catch{}return vacio;}
+function cargar(){
+ try{
+  const moderno=localStorage.getItem('whatif-borrador-v4');
+  const p=JSON.parse(moderno||localStorage.getItem('whatif-borrador-v3')||localStorage.getItem('whatif-plan-v2'));
+  if(!p||!Array.isArray(p.items))return vacio;
+  const vistos=new Set(),valores=['prefiere','acepta','rechaza'];
+  const items=p.items.filter(i=>i&&typeof i.producto==='string'&&i.producto&&!vistos.has(i.producto)&&vistos.add(i.producto)).map(i=>{
+   const cantidad=Number.isFinite(i.cantidad)?(!moderno&&i.producto==='choripan'?i.cantidad/2:i.cantidad):'';
+   return{producto:i.producto,cantidad,fijo:i.fijo===true};
+  });
+  const invitados=(Array.isArray(p.invitados)?p.invitados:[]).slice(0,20).map((g,i)=>{
+   const perfil=g&&typeof g==='object'?g:{};
+   const gustos=perfil.gustos&&typeof perfil.gustos==='object'&&!Array.isArray(perfil.gustos)?perfil.gustos:{};
+   return{nombre:typeof perfil.nombre==='string'?perfil.nombre.slice(0,60):`Invitado ${i+1}`,dieta:['sin_restriccion','vegetariano','vegano'].includes(perfil.dieta)?perfil.dieta:'sin_restriccion',gustos:Object.fromEntries(Object.entries({...Object.fromEntries(['asado','pollo','choripan'].filter(id=>valores.includes(perfil[id])).map(id=>[id,perfil[id]])),...gustos}).map(([id,v])=>[id,valores.includes(v)?v:'rechaza']))};
+  });
+  // Los números en edición se conservan para corregirlos: no deben borrar toda la juntada al recargar.
+  return{...vacio,nombre:typeof p.nombre==='string'?p.nombre.slice(0,80):vacio.nombre,personas:p.personas===''||Number.isFinite(p.personas)?p.personas:'',sinGluten:p.sinGluten===true,permitirQuitar:p.permitirQuitar!==false,gustos:p.gustos===true,invitados,items};
+ }catch{return vacio}
+}
 function Productos({items}){return <ul>{items.map(i=><li key={i.producto}><span>{i.cantidad} × {i.nombre}<small>{i.unidad}{i.fijo?' · No se toca':''}</small></span><strong>{dinero(i.subtotal)}</strong></li>)}</ul>}
 function App(){
  const[borrador,setBorrador]=useState(cargar),[plan,setPlan]=useState(null),[vista,setVista]=useState('armar');
@@ -64,7 +82,7 @@ function App(){
  }
  function cargarJuntada(e){e.preventDefault();
 
-  if(borrador.items.some(i=>{const p=catalogo.find(p=>p.id===i.producto);return !Number.isFinite(i.cantidad)||i.cantidad<=0||i.cantidad>30||p&&Math.abs(i.cantidad/(p.paso||1)-Math.round(i.cantidad/(p.paso||1)))>1e-7})){setPopup('productos');setError('Revisá las cantidades y los incrementos permitidos de cada producto.');return}
+  if(borrador.items.some(i=>{const p=catalogo.find(p=>p.id===i.producto);return !Number.isFinite(i.cantidad)||i.cantidad<=0||i.cantidad>30||p&&!Number.isInteger(i.cantidad/(p.paso||1))})){setPopup('productos');setError('Revisá las cantidades y los incrementos permitidos de cada producto.');return}
   if(!Number.isInteger(borrador.personas)||borrador.personas<1||borrador.personas>20){setPopup('datos');setError('Ingresá una cantidad entera de personas entre 1 y 20.');return}
   if(borrador.items.some(i=>!catalogo.some(p=>p.id===i.producto))){setError('Hay un producto fuera del catálogo. Quitalo antes de cargar.');return}
   if(!['comida','bebida'].every(cat=>seleccion.some(i=>i.categoria===cat))){setError('Agregá al menos una comida y una bebida para poder explorar la juntada.');return}
@@ -93,12 +111,14 @@ function App(){
  const monto=Number(presupuesto),resultado=consulta?.datos;
  const sinAcuerdo=resultado&&!resultado.alternativas.length?explicarSinAcuerdo(resultado):null;
  const rangoMax=plan?Math.min(1000000,Math.max(1000,Math.ceil(plan.total*1.25/1000)*1000,monto||0)):1000;
+ const atajos=plan?[...new Map([0.5,0.75,1].map(f=>{const calculado=Math.max(1,Math.ceil(plan.total*f)),valor=Math.min(1000000,calculado);return[valor,{valor,etiqueta:calculado>1000000?'máximo por consulta':f===1?'el plan completo':`${f*100}% del plan`}] })).values()]:[];
  function tarjeta(a,index,ampliacion=false,etiqueta=null){return <DetalleAcuerdo acuerdo={a} personas={plan.personas} gustos={plan.gustos} totalOriginal={plan.total} presupuesto={consulta?.presupuesto} mostrarSaldo={!ampliacion&&!etiqueta} ampliacion={ampliacion} etiqueta={etiqueta||(ampliacion?'SI AMPLIAMOS LA VAQUITA':index===0?'MEJOR POSIBILIDAD':'OTRA OPCIÓN · '+(index+1))}/>}
  return <main><header><div className="marca">LA JUNTADA ES UNA. LOS ESCENARIOS, MUCHOS.</div><h1>¿Qué pasaría <em>si…?</em></h1><p>Primero lo que soñaron en el grupo. Después, lo que realmente hay en la vaquita.</p></header>
  <div className="navegacion"><button type="button" disabled={cargando||!catalogo.length} onClick={()=>abrir('ejemplos')}>Ejemplos listos para probar</button><button type="button" disabled={cargando} onClick={()=>{setError('');setVista(plan?'simular':'armar')}}>Mi juntada</button><button type="button" disabled={cargando||!catalogo.length} onClick={()=>{setError('');setPopup('catalogo')}}>Productos y precios</button></div>
  {popup==='ejemplos'&&<Modal titulo="Elegí una juntada de ejemplo" onCerrar={()=>setPopup(null)}><p>Incluyen nombres, gustos, dietas, cantidades y una vaquita. Al elegir uno se reemplaza la juntada actual; después podés editar todo. Se usan tus precios y rendimientos actuales.</p><div className="ejemplos-rapidos">{ejemplosRapidos.map(e=>{
  let base,motivo;try{base=prepararEjemplo(e,catalogo)}catch(err){motivo=err.message}
- return <article key={e.id}><h3>{e.nombre}</h3><p>{e.descripcion}</p>{base?<><small>{e.personas} invitados · Compra inicial {dinero(base.total)}</small><div className="ejemplos-vaquita">{[[.35,'Poca'],[.7,'Media'],[1.15,'Holgada']].map(([factor,label])=><button type="button" key={label} onClick={()=>usarEjemplo(e,factor)} aria-label={`${e.nombre}: vaquita ${label.toLowerCase()}`}><strong>{label}</strong><span>{dinero(vaquitaEjemplo(base.total,factor))}</span></button>)}</div></>:<p>{motivo}</p>}</article>
+ const opciones=base?[...new Map([[.35,'Poca'],[.7,'Media'],[1.15,'Holgada']].map(([factor,label])=>{const valor=vaquitaEjemplo(base.total,factor);return[valor,{factor,label:base.total*factor>1000000?'Máxima admitida':label,valor}]})).values()]:[];
+ return <article key={e.id}><h3>{e.nombre}</h3><p>{e.descripcion}</p>{base?<><small>{e.personas} invitados · Compra inicial {dinero(base.total)}</small><div className="ejemplos-vaquita">{opciones.map(({factor,label,valor})=><button type="button" key={valor} onClick={()=>usarEjemplo(e,factor)} aria-label={`${e.nombre}: vaquita ${label.toLowerCase()}`}><strong>{label}</strong><span>{dinero(valor)}</span></button>)}</div></>:<p>{motivo}</p>}</article>
  })}</div></Modal>}
  {popup==='busqueda'&&(cargando||resultado)&&<Modal titulo={cargando?'Prolog está buscando…':'Así piensa Prolog'} viewKey={cargando?'calculando':'reproduciendo'} onCerrar={()=>setPopup(null)} cerrarTexto="Cerrar" acciones={!cargando&&<button type="button" className="secundario" onClick={()=>setPopup('resultado')}>Saltar al resultado →</button>}>
  {cargando?<CerebroCalculando/>:<CerebroProlog traza={resultado.traza} autoReproducir onFinalizar={()=>setPopup(actual=>actual==='busqueda'?'resultado':actual)} verPlan={(a,index)=>setPopup({plan:a,index})}/>}
@@ -123,7 +143,7 @@ function App(){
  <button type="button" className="secundario" onClick={()=>abrir('original')}>Ver acuerdo original</button>{popup==='original'&&<Modal titulo="Acuerdo original" onCerrar={()=>setPopup(null)}><Productos items={plan.productos}/>{plan.gustos&&<div className="gustos-resumen"><h3>Los gustos que vamos a respetar</h3>{plan.invitados.map((g,i)=><p key={i}><strong>{g.nombre} ({g.dieta==='vegano'?'vegano':g.dieta==='vegetariano'?'vegetariano':'sin restricción'}):</strong> {comidas.map(c=>`${c.nombre}: ${valorGusto(g,c.id)==='prefiere'?'prefiere':valorGusto(g,c.id)==='acepta'?'acepta':'no come'}`).join(' · ')}</p>)}</div>}<p>{plan.sinGluten?'Todo sin gluten.':'Sin restricción global de gluten.'} {plan.permitirQuitar?'Se pueden quitar postres/extras negociables.':'Se conserva el postre y no se quitan extras.'}</p></Modal>}<button type="button" className="secundario" disabled={cargando} onClick={editar}>Editar lo que acordamos</button></section>
  <section className="laboratorio"><div className="titulo"><span className="paso">02</span><h2 ref={laboratorio} tabIndex="-1">¿Qué pasaría si solo tenemos…?</h2></div><p>El plan original queda como referencia. Cambiá la plata disponible y abrí un escenario nuevo.</p>
  <form onSubmit={evaluar}><fieldset disabled={cargando}><label className="pregunta-presupuesto">Plata que juntamos ($)<input type="number" min="1" max="1000000" required placeholder="Ingresá la vaquita real" value={presupuesto} onChange={e=>cambiarPresupuesto(e.target.value)}/></label>
- <div className="atajos"><span>Probá con:</span>{[0.5,0.75,1].map(f=>{const valor=Math.min(1000000,Math.max(1,Math.round(plan.total*f)));return <button type="button" key={f} onClick={()=>cambiarPresupuesto(String(valor))}>{dinero(valor)} <small>{f===1?'el plan completo':`${f*100}% del plan`}</small></button>})}</div>
+ <div className="atajos"><span>Probá con:</span>{atajos.map(({valor,etiqueta})=><button type="button" key={valor} onClick={()=>cambiarPresupuesto(String(valor))}>{dinero(valor)} <small>{etiqueta}</small></button>)}</div>
  <button type="button" className="secundario" onClick={()=>abrir('negociacion')}>Condiciones · {nombresCriterio[negociacion.criterio]}</button>{popup==='negociacion'&&<Modal titulo="Condiciones de la consulta" onCerrar={()=>setPopup(null)}><ControlesNegociacion plan={plan} config={negociacion} cambiar={cambiarNegociacion}/></Modal>}<label className="rango">Mové la vaquita<input type="range" min="1" max={rangoMax} step="1" value={Math.max(1,Math.min(rangoMax,monto||1))} onChange={e=>cambiarPresupuesto(e.target.value)} /></label>
  {monto>0&&<div className="balance"><span>{dinero(monto/plan.personas)} disponibles por persona</span><strong>{monto<plan.total?`Faltan ${dinero(plan.total-monto)} para el plan original`:`Diferencia respecto del precio original: +${dinero(monto-plan.total)} (falta verificar restricciones)`}</strong></div>}
  <button className="principal">{cargando?'Prolog está explorando posibilidades…':'Ver qué pasaría →'}</button></fieldset></form>

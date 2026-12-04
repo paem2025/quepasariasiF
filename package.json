@@ -8,7 +8,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "test:flow": "node tests/negociacion.test.cjs",
-    "test:20": "node tests/veinte-personas.test.cjs"
+    "test:20": "node tests/veinte-personas.test.cjs",
+    "test:integration": "node tests/integracion.test.cjs",
+    "test:optimizer": "node tests/optimizacion.test.cjs"
   },
   "dependencies": {
     "react": "18.3.1",
