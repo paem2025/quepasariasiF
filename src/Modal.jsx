@@ -16,7 +16,7 @@ function controlesVisibles(panel){
  });
 }
 export default function Modal({titulo,onCerrar,children,acciones,busy=false,viewKey,cerrarTexto='Listo · volver'}){
- const id=useId(),panel=useRef(null),cerrar=useRef(onCerrar),ocupado=useRef(busy);cerrar.current=onCerrar;ocupado.current=busy;
+ const id=useId(),panel=useRef(null),gestoFondo=useRef(null),cerrar=useRef(onCerrar),ocupado=useRef(busy);cerrar.current=onCerrar;ocupado.current=busy;
  useEffect(()=>{
   const antes=document.activeElement,root=document.getElementById('root'),overflow=document.body.style.overflow,prev=root?.getAttribute('aria-hidden'),inert=root?.hasAttribute('inert');
   document.body.style.overflow='hidden';root?.setAttribute('aria-hidden','true');root?.setAttribute('inert','');panel.current.focus();
@@ -37,5 +37,11 @@ export default function Modal({titulo,onCerrar,children,acciones,busy=false,view
   };
  },[]);
  useEffect(()=>{if(viewKey!==undefined){const body=panel.current?.querySelector('.modal-body');if(body)body.scrollTop=0;panel.current?.focus()}},[viewKey]);
- return createPortal(<div className="modal-fondo" onClick={e=>{if(e.target===e.currentTarget&&!busy)onCerrar()}}><div className="modal-panel" role="dialog" aria-modal="true" aria-labelledby={id} tabIndex="-1" ref={panel}><header className="modal-header"><h2 id={id}>{titulo}</h2><button type="button" disabled={busy} aria-label="Cerrar ventana" onClick={onCerrar}>×</button></header><div className="modal-body">{children}</div><footer className="modal-footer">{acciones}<button type="button" disabled={busy} className="secundario" onClick={onCerrar}>{cerrarTexto}</button></footer></div></div>,document.body);
+ return createPortal(<div className="modal-fondo"
+  // Seleccionar texto y soltar fuera del panel también puede generar un click en el fondo.
+  // Solo cerramos si tanto el inicio como el final del gesto fueron directamente en el fondo.
+  onPointerDownCapture={e=>{gestoFondo.current=e.target===e.currentTarget&&e.button===0?{id:e.pointerId,completo:false}:null}}
+  onPointerUpCapture={e=>{const gesto=gestoFondo.current;if(gesto)gesto.completo=e.pointerId===gesto.id&&e.target===e.currentTarget}}
+  onPointerCancelCapture={()=>{gestoFondo.current=null}}
+  onClick={e=>{const cerrarDesdeFondo=gestoFondo.current?.completo&&e.target===e.currentTarget;gestoFondo.current=null;if(cerrarDesdeFondo&&!busy)onCerrar()}}><div className="modal-panel" role="dialog" aria-modal="true" aria-labelledby={id} tabIndex="-1" ref={panel}><header className="modal-header"><h2 id={id}>{titulo}</h2><button type="button" disabled={busy} aria-label="Cerrar ventana" onClick={onCerrar}>×</button></header><div className="modal-body">{children}</div><footer className="modal-footer">{acciones}<button type="button" disabled={busy} className="secundario" onClick={onCerrar}>{cerrarTexto}</button></footer></div></div>,document.body);
 }

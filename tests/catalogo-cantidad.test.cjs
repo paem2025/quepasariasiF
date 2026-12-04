@@ -48,6 +48,26 @@ async function main(){
  const cerrar=async()=>{await act(async()=>document.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true})));assert.equal(dialog(),null)};
  function linea(id,cantidad,fijo=false){assert.equal(borrador().items.filter(i=>i.producto===id).length,1,'Una línea por producto '+id);assert.deepEqual(borrador().items.find(i=>i.producto===id),{producto:id,cantidad,fijo})}
 
+ // Seleccionar el rendimiento y soltar fuera conserva la edición del catálogo.
+ // jsdom verifica la secuencia de eventos; no reproduce selección ni distribución visual nativas.
+ await preparar();await click('Productos y precios');
+ const rendimiento=campo('¿Para cuántas personas alcanza'),panelCatalogo=dialog(),cuerpoCatalogo=panelCatalogo.querySelector('.modal-body'),fondoCatalogo=panelCatalogo.parentElement;
+ assert.ok(rendimiento);rendimiento.focus();cuerpoCatalogo.scrollTop=180;
+ await act(async()=>rendimiento.click());
+ await input(rendimiento,'');assert.equal(campo('¿Para cuántas personas alcanza'),rendimiento,'Vaciar rendimiento no debe reemplazar su input');
+ assert.equal(document.activeElement,rendimiento,'Vaciar rendimiento debe conservar el foco');assert.equal(cuerpoCatalogo.scrollTop,180);
+ await input(rendimiento,3);assert.equal(campo('¿Para cuántas personas alcanza'),rendimiento,'Escribir rendimiento conserva el mismo input');
+ assert.equal(document.activeElement,rendimiento,'Escribir rendimiento conserva el foco');assert.equal(cuerpoCatalogo.scrollTop,180,'Editar rendimiento no reinicia el scroll');
+ async function puntero(tipo,destino,id=1){await act(async()=>{const e=new window.MouseEvent(tipo,{bubbles:true,cancelable:true,button:0});Object.defineProperty(e,'pointerId',{value:id});destino.dispatchEvent(e)})}
+ async function clickFondo(){await act(async()=>fondoCatalogo.dispatchEvent(new window.MouseEvent('click',{bubbles:true,cancelable:true,button:0})))}
+ function edicionConservada(){assert.equal(dialog(),panelCatalogo,'Seleccionar texto no debe cerrar el catálogo');assert.equal(rendimiento.value,'3','La edición local no debe perderse');assert.equal(peticiones.length,0);assert.deepEqual(borrador().items,inicial.items)}
+ await puntero('pointerdown',rendimiento);await puntero('pointerup',fondoCatalogo);await clickFondo();edicionConservada();
+ await puntero('pointerdown',fondoCatalogo);await puntero('pointerup',rendimiento);await clickFondo();edicionConservada();
+ await puntero('pointerdown',fondoCatalogo);await puntero('pointercancel',fondoCatalogo);await puntero('pointerup',fondoCatalogo);await clickFondo();edicionConservada();
+ await puntero('pointerdown',fondoCatalogo,1);await puntero('pointerup',fondoCatalogo,2);await clickFondo();edicionConservada();
+ await puntero('pointerdown',fondoCatalogo);await puntero('pointerup',fondoCatalogo);await clickFondo();assert.equal(dialog(),null,'Un clic completo e intencional en el fondo sí cierra');
+ assert.equal(peticiones.length,0,'Cerrar descarta la edición sin guardar');assert.equal(catalogo.find(p=>p.id==='asado').porciones,2);
+
  // Cantidad visible junto al precio; conserva ediciones al cambiar producto y categoría.
  await preparar();await submit(document.querySelector('#root form'));assert.ok(document.querySelector('.laboratorio'));
  await click('Productos y precios');assert.equal(titulo(),'Productos y precios');assert.equal(cantidad().value,'1');assert.match(cantidad().closest('label').textContent,/Cantidad a comprar.*kg/);assert.match(dialog().textContent,/cuántas personas.*1 kg/);
