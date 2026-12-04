@@ -269,3 +269,8 @@ th, td, li { border-color:#594164; }
 @keyframes traza-entrar{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.traza-ev{animation:none}.traza-progreso span{transition:none}}
 @media(max-width:650px){.traza-ahora{grid-template-columns:1fr}.traza-t{display:none}.traza-ev code{white-space:normal}}
+.ejemplos-rapidos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ejemplos-rapidos article{padding:14px;border:1px solid #705486;border-radius:14px;background:linear-gradient(145deg,#382747,#20162c);margin:0}
+.ejemplos-rapidos h3{margin:0 0 6px;font-size:17px}.ejemplos-rapidos p{font-size:13px;margin:6px 0;line-height:1.45}.ejemplos-rapidos small{color:#d4c4e2}
+.ejemplos-vaquita{display:flex;gap:8px;margin-top:12px}.ejemplos-vaquita button{flex:1;min-width:0;padding:8px 4px;margin:0;font-size:12px}.ejemplos-vaquita span{display:block;margin-top:4px}
+@media(max-width:650px){.ejemplos-rapidos{grid-template-columns:1fr}}

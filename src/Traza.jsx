@@ -12,8 +12,9 @@ function pilaHasta(eventos,indice){
 }
 
 function explicar(e){
- if(e.tipo==='consulta'&&e.resultado==='falla')return 'La consulta falla: Prolog hace backtracking y prueba la siguiente alternativa.';
+ if(e.tipo==='consulta'&&e.resultado==='falla')return 'Esta consulta no tiene solución con las condiciones probadas. Los siguientes eventos muestran cómo continúa la búsqueda.';
  if(e.tipo==='consulta'&&e.resultado==='exito')return 'La consulta tiene éxito: Prolog encontró al menos una solución.';
+ if(e.resultado==='error')return 'La ejecución de esta fase se interrumpió; este evento no demuestra que el problema no tenga solución.';
  if(e.tipo==='inicio')return 'Se llama al predicado: entra en una nueva fase.';
  if(e.tipo==='fin')return e.resultado==='exito'?'El predicado terminó con éxito.':'El predicado falló.';
  return 'Información registrada durante la ejecución.';
@@ -22,9 +23,17 @@ function explicar(e){
 export default function Traza({traza}){
  const eventos=traza?.eventos||[];
  const [visibles,setVisibles]=useState(0);
- const [corriendo,setCorriendo]=useState(true);
+ const [corriendo,setCorriendo]=useState(()=>!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
  const [velocidad,setVelocidad]=useState('normal');
  const lista=useRef(null);
+
+ useEffect(()=>{
+  const media=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  const cambio=e=>{if(e.matches)setCorriendo(false)};
+  media?.addEventListener?.('change',cambio);
+  return()=>media?.removeEventListener?.('change',cambio);
+ },[]);
+ useEffect(()=>{setVisibles(0);setCorriendo(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)},[traza]);
 
  useEffect(()=>{
   if(!corriendo)return;
@@ -76,7 +85,7 @@ export default function Traza({traza}){
   <div className="traza-ahora" aria-live="polite">
    <div className="traza-pila">
     <small>Pila de llamadas</small>
-    {pila.length?pila.map(p=><code key={p.n}>{p.pred}</code>):<span className="traza-vacia">{terminado?'Ejecución terminada':'—'}</span>}
+    {pila.length?pila.map(p=><code key={p.n}>{p.pred}</code>):<span className="traza-vacia">{terminado?(traza.omitidos>0?'Fin del registro visible':'Ejecución terminada'):'—'}</span>}
    </div>
    {actual&&<div className={'traza-actual '+actual.resultado}>
     <code>{actual.pred}</code>
@@ -97,7 +106,7 @@ export default function Traza({traza}){
 
   <details className="traza-leyenda"><summary>Cómo leer esta vista</summary>
    <p><b>→ / ←</b> entrada y salida de un predicado, con su duración. La sangría muestra qué predicado llamó a cuál.</p>
-   <p><b className="ok">✓</b> la consulta tuvo solución. <b className="ko">✗</b> no tuvo: Prolog <i>vuelve atrás</i> (backtracking) y prueba la siguiente alternativa, por ejemplo otra combinación de condiciones a liberar.</p>
+   <p><b className="ok">✓</b> la consulta tuvo solución. <b className="ko">✗</b> no tuvo solución bajo esas condiciones. Los eventos siguientes muestran qué consulta se probó después; este registro resume fases y consultas, no cada paso interno del backtracking.</p>
    <p><b>factible/2</b> pregunta si existe algún plan con ciertas condiciones. Sobre esa pregunta se arman el núcleo del conflicto (<code>reducir_conflicto/4</code>), la revisión mínima (<code>reparacion_k/5</code>) y la búsqueda binaria del presupuesto (<code>minimo_centavos/5</code>).</p>
    <p><b>probar_cota_fd/5</b> aparece con gustos por invitado: CLP(FD) optimiza cada objetivo probando cotas con <code>labeling/2</code>.</p>
   </details>
