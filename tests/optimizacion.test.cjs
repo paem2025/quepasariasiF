@@ -17,7 +17,7 @@ function caso(k){
 function enumerar(p){
  const foods=p.catalogo.filter(f=>f.categoria==='comida'),agua=p.catalogo.at(-1),original=new Map(p.items.map(i=>[i.producto,i.cantidad]));
  const dominios=foods.map(f=>p.invitados.some(g=>compatible(g,f)&&g.gustos[f.id]!=='rechaza')?[...new Set([original.get(f.id)||0,...Array.from({length:p.personas+1},(_,i)=>Math.ceil(i/(f.porciones*f.paso))*f.paso)])].filter(q=>q<=30):[...new Set([0,original.get(f.id)||0])]);
- const aguaOriginal=original.get('agua'),aguaOpciones=[...new Set([aguaOriginal,Math.max(aguaOriginal,Math.ceil(p.personas/agua.porciones))])];
+ const aguaOriginal=original.get('agua'),aguaOpciones=[...new Set([aguaOriginal,...Array.from({length:p.personas+1},(_,n)=>Math.ceil(n/agua.porciones))])];
  const todos=[];
  function repartir(caps,i=0){if(i===p.invitados.length)return 0;const g=p.invitados[i];let mejor=-Infinity;for(let f=0;f<foods.length;f++){if(caps[f]<1||!compatible(g,foods[f])||g.gustos[foods[f].id]==='rechaza')continue;caps[f]--;const siguientes=repartir(caps,i+1);caps[f]++;mejor=Math.max(mejor,siguientes+(g.gustos[foods[f].id]==='prefiere'?1:0))}return mejor}
  for(const a of dominios[0])for(const b of dominios[1])for(const c of dominios[2])for(const w of aguaOpciones){
@@ -37,7 +37,7 @@ function enumerar(p){
 const clave=(a,m)=>m==='costo'?[a.centavos,-a.preferencias,a.cambios]:m==='cambios'?[a.cambios,-a.preferencias,a.centavos]:[-a.preferencias,a.cambios,a.centavos];
 function comparar(a,b){for(let i=0;i<a.length;i++)if(a[i]!==b[i])return a[i]-b[i];return 0}
 let checks=0;
-for(let k=0;k<12;k++){
+for(let k=0;k<24;k++){
  const p=caso(k),todos=enumerar(p),dentro=todos.filter(a=>a.centavos<=p.presupuesto*100);
  for(const criterio of ['satisfaccion','costo','cambios']){
   const request={...p,criterio};

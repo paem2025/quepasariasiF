@@ -68,16 +68,50 @@ for(const p of [casos[2],casos[9]]){
 }
 
 // Reconstrucción explícita de la captura: compra original $65301 y mínimo anterior erróneo $62101.
-// Los fijos dejan $13101 de bebidas/extras y las seis porciones mínimas cuestan $14500.
+// Los fijos dejan $11501 de bebidas/extras y las seis porciones mínimas cuestan $14500.
 const capturaCatalogo=[producto('asado','comida',12000,5,1),producto('pollo','comida',6000,2,.25),producto('choripan','comida',10000,4,.25,{sinGluten:false}),producto('hamburguesa_vegetal','comida',5000,2,1,{sinGluten:false}),producto('provoleta','comida',7000,2),producto('agua','bebida',1600,4),producto('cerveza','bebida',2400,2,1,{alcohol:true,sinGluten:false}),producto('gaseosa','bebida',3000,4),producto('fernet','bebida',1,10,1,{alcohol:true}),producto('carbon','extra',4000,0),producto('hielo','extra',2000,0),producto('pan','extra',2500,0,.25,{sinGluten:false}),producto('ensalada','extra',3500,0),producto('helado','postre',8000,4,.25,{sinGluten:false}),producto('fruta','postre',3000,4,.25)];
 const captura=pedido(capturaCatalogo,[linea('asado',2),linea('choripan',1),linea('hamburguesa_vegetal',3),linea('cerveza',2),linea('gaseosa',1,true),linea('carbon',1,true),linea('hielo',1,true),linea('pan',1,true),linea('fernet',1,true)],6,{presupuesto:60000,criterio:'costo'});
-const capturada=ejecutar(captura).datos;assert.equal(capturada.costo,65301);assert.equal(capturada.alternativas[0].costo,27601,'No debe conservar las porciones sobrantes del plan original');for(const a of capturada.alternativas)verificar(captura,a);
-const justa={...captura,presupuesto:27601},alcanza=ejecutar(justa).datos;assert.ok(alcanza.alternativas.length);verificar(justa,alcanza.alternativas[0]);
-const falta={...captura,presupuesto:27600},insuficiente=ejecutar(falta).datos;assert.equal(insuficiente.alternativas.length,0);assert.equal(insuficiente.ampliacion.costo,27601);assert.equal(insuficiente.coberturaParcial.personasCubiertas,5);verificar(falta,insuficiente.coberturaParcial,{personas:5});
+const capturada=ejecutar(captura).datos;assert.equal(capturada.costo,65301);assert.equal(capturada.alternativas[0].costo,26001,'No debe conservar las porciones sobrantes del plan original');for(const a of capturada.alternativas)verificar(captura,a);
+const justa={...captura,presupuesto:26001},alcanza=ejecutar(justa).datos;assert.ok(alcanza.alternativas.length);verificar(justa,alcanza.alternativas[0]);
+const falta={...captura,presupuesto:26000},insuficiente=ejecutar(falta).datos;assert.equal(insuficiente.alternativas.length,0);assert.equal(insuficiente.ampliacion.costo,26001);assert.equal(insuficiente.coberturaParcial.personasCubiertas,5);verificar(falta,insuficiente.coberturaParcial,{personas:5});
 
 // Variedad amplia con veinte asistentes: la cota de costo se obtiene por precio mínimo por porción.
 const foods=Array.from({length:20},(_,i)=>producto('comida_'+i,'comida',1000+i*200,2,.25));
 const amplio=pedido([...foods,producto('agua','bebida',1000,20),...Array.from({length:10},(_,i)=>producto('bebida_'+i,'bebida',2000+i*100,20)),...Array.from({length:10},(_,i)=>producto('postre_'+i,'postre',1500+i*100,4)),...Array.from({length:20},(_,i)=>producto('extra_'+i,'extra',500+i*100,0))],[...foods.map(f=>linea(f.id,1)),linea('agua',1,true)],20,{presupuesto:11000,criterio:'costo'});
 const grande=ejecutar(amplio);assert.equal(grande.datos.alternativas[0].costo,11000,'Veinte porciones a $500 más agua fija de $1000');for(const a of grande.datos.alternativas)verificar(amplio,a);assert.equal(grande.datos.alternativas[0].productos.find(p=>p.producto==='comida_0').cantidad,10);
 const bajo={...amplio,presupuesto:10500},parcial=ejecutar(bajo);assert.equal(parcial.datos.alternativas.length,0);assert.equal(parcial.datos.ampliacion.costo,11000);assert.equal(parcial.datos.coberturaParcial.personasCubiertas,19);verificar(bajo,parcial.datos.coberturaParcial,{personas:19});
+// Enumeración independiente de cantidades, mezcla y disponibilidad de bebidas/postres.
+// El alimento queda fijo para aislar las categorías que antes conservaban cantidades de más.
+function enumerarConsumibles(p,n=p.personas){
+ const original=new Map(p.items.map(l=>[l.producto,l])),cat=p.catalogo;
+ const dominios=cat.map(f=>{
+  const l=original.get(f.id),antes=l?.cantidad||0;if(l?.fijo)return[antes];
+  if(f.categoria==='extra')return p.permitirQuitar?[0,antes]:[antes];
+  const disponible=l||p.items.some(o=>{const fuente=cat.find(c=>c.id===o.producto);return !o.fijo&&fuente.categoria===f.categoria&&(!f.alcohol||fuente.alcohol)});
+  if(!disponible||p.sinGluten&&!f.sinGluten)return[0];
+  return[...new Set([antes,...Array.from({length:n+1},(_,j)=>Math.ceil(j/(f.porciones*f.paso))*f.paso)])].filter(q=>q<=30);
+ });
+ const planes=[];function visitar(i,qs){if(i<cat.length){for(const q of dominios[i])visitar(i+1,[...qs,q]);return}
+  if(p.sinGluten&&cat.some((f,k)=>qs[k]>0&&!f.sinGluten))return;
+  for(const categoria of ['comida','bebida',...(!p.permitirQuitar&&p.items.some(l=>cat.find(f=>f.id===l.producto).categoria==='postre')?['postre']:[])])if(cat.reduce((a,f,k)=>a+(f.categoria===categoria?Math.floor(qs[k]*f.porciones):0),0)<n)return;
+  const cambios=cat.reduce((a,f,k)=>a+((original.get(f.id)?.cantidad||0)!==qs[k]?1:0),0);if(p.maxCambios!==null&&cambios>p.maxCambios)return;
+  const centavos=cat.reduce((a,f,k)=>a+Math.round(qs[k]*f.precio*100),0);planes.push({centavos,cambios});
+ }visitar(0,[]);return planes;
+}
+let consumiblesComprobados=0;
+for(let k=0;k<8;k++){
+ const n=1+k%4,catalogo=[producto('f','comida',10,1),producto('agua','bebida',13+k,1),producto('jugo','bebida',17+k,2),producto('cerveza','bebida',1,2,1,{alcohol:true}),producto('fruta','postre',11+k,1,.5),producto('torta','postre',19+k,2,1,{sinGluten:false}),producto('extra','extra',3,0)];
+ const p=pedido(catalogo,[linea('f',n,true),linea(k===6?'cerveza':'agua',k===7?1:5,k===4),linea('fruta',3,k===5),linea('extra',1,k===3)],n,{presupuesto:[35,90,200,45][k%4],permitirQuitar:k%2===0,sinGluten:k===2,maxCambios:k===7?1:null});
+ const todos=enumerarConsumibles(p),dentro=todos.filter(a=>a.centavos<=p.presupuesto*100);
+ for(const criterio of ['costo','cambios','satisfaccion']){
+  const q={...p,criterio},d=ejecutar(q).datos;
+  assert.deepEqual(d.alternativas.map(a=>clavePlan(a,criterio)),dentro.map(a=>clave(a,criterio)).sort(comparar).slice(0,3),'Cantidades de bebidas/postres, caso '+k+' / '+criterio);
+  for(const a of d.alternativas){verificar(q,a);if(k!==6)assert.ok(!a.productos.some(i=>i.producto==='cerveza'),'No introduce alcohol por ser más barato')}
+  if(!dentro.length){const min=todos.length?Math.min(...todos.map(a=>a.centavos))/100:null;assert.equal(d.ampliacion?.costo??null,min,'Mínimo de las categorías flexibles');if(d.ampliacion)verificar(q,d.ampliacion,{limitarPresupuesto:false});let max=0;for(let m=1;m<n;m++)if(enumerarConsumibles(q,m).some(a=>a.centavos<=p.presupuesto*100))max=m;assert.equal(d.coberturaParcial?.personasCubiertas||0,max,'Cobertura con cantidades ajustadas')}
+  consumiblesComprobados++;
+ }
+ const conPerfil={...p,invitados:Array.from({length:n},(_,j)=>({nombre:'Persona '+j,gustos:{f:'acepta'},dieta:'sin_restriccion'}))};
+ const fd=ejecutar(conPerfil).datos,dp=ejecutar(p).datos;assert.deepEqual(fd.alternativas.map(a=>clavePlan(a,p.criterio)),dp.alternativas.map(a=>clavePlan(a,p.criterio)),'CLP(FD) y DP coinciden también con bebidas/postres, caso '+k);
+}
+console.log('OK: '+consumiblesComprobados+' casos adicionales con bebidas/postres, mezcla, alcohol, gluten, fijos, extras, mínimo y cobertura contra enumeración independiente.');
 console.log('OK: '+comprobaciones+' óptimos grupales contra enumeración, top 3, kilos, fijos, gluten, cambios, presupuesto mínimo y cobertura; equivalencia sin gustos/todos aceptan y 20 personas con '+amplio.catalogo.length+' productos ('+grande.ms+' ms).');

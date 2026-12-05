@@ -18,13 +18,19 @@ async function main(){
   const base='http://127.0.0.1:'+port;let ready=false;
   for(let i=0;i<150;i++){if(spawnError)throw spawnError;if(java.exitCode!==null)throw Error(logs);try{ready=(await fetch(base+'/api/salud')).ok}catch{}if(ready)break;await new Promise(ok=>setTimeout(ok,100))}assert.ok(ready,'No inició backend de prueba: '+logs);
   const reporte=process.env.WHATIF_REPORT||path.join(os.tmpdir(),'whatif-20-'+Date.now()+'.json');
-  const suites=['ui-regresiones.test.cjs','resultados-claros.test.cjs','aportes.test.cjs','detalle-acuerdo.test.cjs','negociacion.test.cjs','cerebro.test.cjs','ejemplos.test.cjs','diagnostico.test.cjs','veinte-personas.test.cjs','grupal.test.cjs'];
+  const disponibles=['ui-regresiones.test.cjs','catalogo-cantidad.test.cjs','fronteras-ui.test.cjs','resultados-claros.test.cjs','aportes.test.cjs','detalle-acuerdo.test.cjs','negociacion.test.cjs','cerebro.test.cjs','ejemplos.test.cjs','diagnostico.test.cjs','veinte-personas.test.cjs','grupal.test.cjs'];
+  const solicitadas=process.argv.slice(2);
+  assert.ok(solicitadas.every(s=>disponibles.includes(s)),'Suite desconocida. Indicá un nombre de archivo de las suites integradas.');
+  const suites=solicitadas.length?solicitadas:disponibles;
   for(const suite of suites){
    console.log('Prueba aislada: '+suite);
    await new Promise((ok,no)=>{const child=spawn(process.execPath,[path.join(__dirname,suite)],{cwd:frontend,windowsHide:true,env:{...process.env,WHATIF_URL:base,WHATIF_REPORT:reporte},stdio:'inherit'});const timer=setTimeout(()=>{child.kill();no(Error('La suite excedió 240 segundos: '+suite))},240000);child.once('error',e=>{clearTimeout(timer);no(e)});child.once('close',code=>{clearTimeout(timer);code===0?ok():no(Error(suite+' terminó con código '+code))})});
   }
   assert.equal(fs.readFileSync(catalogo,'utf8'),referencia.stdout,'Las pruebas alteraron el catálogo de referencia');
   console.log('OK: '+suites.length+' suites integradas; catálogo intacto. Informe 20 personas: '+reporte);
+ }catch(e){
+  if(logs.trim())console.error('Logs del backend aislado:\n'+logs);
+  throw e;
  }finally{
   if(java){if(java.exitCode===null)java.kill();await stopped}
   const resolved=path.resolve(dir);assert.ok(resolved.startsWith(path.resolve(os.tmpdir())+path.sep)&&path.basename(resolved).startsWith('whatif-integracion-'));
