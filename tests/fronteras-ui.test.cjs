@@ -23,8 +23,10 @@ async function main(){
  global.fetch=async(url,opt={})=>{if(opt.method==='PUT'){put=JSON.parse(opt.body);return new Response(JSON.stringify(put.productos),{headers:{'X-Catalogo-Version':'v2'}})}return new Response(JSON.stringify(catalogo),{headers:{'X-Catalogo-Version':'v1'}})};
  await render(h(CatalogoEditor,{catalogo,version:'v1',items:[],onVolver:()=>{},onGuardado:(p,v,compra)=>{guardado=compra}}));
  assert.match(document.querySelector('.catalogo-total').textContent,/0 productos/,'Un producto constructor no se agrega por heredar Object.constructor');
- assert.equal(document.querySelector('.cantidad-en-catalogo input').value,'');await submit(document.querySelector('form'));assert.deepEqual(guardado,[]);
+ assert.equal(document.querySelector('.cantidad-en-catalogo input').value,'');assert.equal(button('Guardar productos y compra').disabled,true);await submit(document.querySelector('form'));assert.equal(guardado,null,'Guardar sin cambios no debe invocar la actualización');assert.equal(put,null,'Guardar sin cambios no debe enviar el catálogo');
+ await click('Agregar Plato constructor a la compra');assert.equal(document.querySelector('.cantidad-en-catalogo input').value,'1','Agregar admite IDs que coinciden con propiedades heredadas');assert.equal(document.querySelectorAll('.catalogo-productos [data-producto="constructor"]').length,1);await click('Quitar Plato constructor de la compra');assert.equal(document.querySelector('.cantidad-en-catalogo input').value,'');
  await input(document.querySelector('.cantidad-en-catalogo input'),.25);await submit(document.querySelector('form'));assert.deepEqual(guardado,[{producto:'constructor',cantidad:.25,fijo:false}]);
+ await render(null);await render(h(CatalogoEditor,{catalogo:put.productos,version:'v2',items:guardado,onVolver:()=>{},onGuardado:(p,v,compra)=>{guardado=compra}}));
  await input(document.querySelector('.cantidad-en-catalogo input'),'');await submit(document.querySelector('form'));assert.deepEqual(guardado,[],'Borrar una cantidad quita constructor normalmente');
  await render(null);
  for(const id of ['constructor','nombre','dieta','gustos'])assert.equal(valorGusto({nombre:'Paul',dieta:'vegano',gustos:{}},id),'rechaza','Un campo de perfil no es un gusto por un alimento: '+id);
